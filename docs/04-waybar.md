@@ -61,6 +61,11 @@ often don't display in editors. You can browse them at
 | BEMO | Have a coffee together | Right-click: BEMO says hi. Hover shows today's work and study time |
 | Volume | Opens the mixer (`pavucontrol`) | Right-click mutes, scroll changes volume |
 | Brightness | | Scroll changes brightness |
+
+Scrolling on volume, brightness and the workspaces follows your fingers on
+the touchpad: swipe up for more. The touchpad uses natural scrolling (see
+`docs/03-hyprland.md`), so these modules set `"reverse-scrolling": true`,
+which flips touchpad scrolling only; a mouse wheel works as before.
 | Network | Opens `nmtui` in a terminal | Hover shows the details |
 | Bluetooth | Opens Blueman, the Bluetooth window | Right-click opens `bluetoothctl` in a terminal |
 | Keyboard | Shows `us` or `ar` | Press Alt+Shift to switch |

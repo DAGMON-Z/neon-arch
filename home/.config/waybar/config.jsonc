@@ -40,6 +40,7 @@
         // Always show workspaces 1 to 5, even when empty
         "persistent-workspaces": { "*": 5 },
         "enable-bar-scroll": true,
+        "reverse-scrolling": true, // touchpad uses natural scrolling (hyprland.lua): flip it here so swiping up means up; a mouse wheel is unchanged
         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
     },
@@ -113,6 +114,7 @@
         },
         "on-click": "pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "reverse-scrolling": true, // touchpad uses natural scrolling (hyprland.lua): flip it here so swiping up means up; a mouse wheel is unchanged
         "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
         "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
         "tooltip-format": "{desc}: {volume}%"
@@ -122,6 +124,7 @@
         "device": "intel_backlight",
         "format": "{icon} {percent}%",
         "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "reverse-scrolling": true, // touchpad uses natural scrolling (hyprland.lua): flip it here so swiping up means up; a mouse wheel is unchanged
         "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
         "on-scroll-down": "brightnessctl -e4 -n2 set 5%-",
         "tooltip": false

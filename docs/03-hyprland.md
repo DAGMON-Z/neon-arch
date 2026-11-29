@@ -81,7 +81,9 @@ each part.
   can't answer. `SUPER+SHIFT+Q` force-kills the program of the window you're on.
 - **Touchpad scrolling:** natural, like Windows and phones: the page moves
   with your fingers (`natural_scroll = true` under `touchpad`). A mouse wheel
-  isn't affected. For the old direction, set it back to `false`.
+  isn't affected. For the old direction, set it back to `false`, and remove
+  `"reverse-scrolling": true` from `~/.config/waybar/config.jsonc` so the bar
+  icons (volume, brightness, workspaces) match again.
 - **Calculator:** the keyboard's Calculator key (if it has one) opens GNOME
   Calculator, as a small floating window. Its menu switches to **Advanced** for
   scientific functions, or **Programming** for binary and hex.
