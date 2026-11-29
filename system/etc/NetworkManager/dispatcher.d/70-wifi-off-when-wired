@@ -1,0 +1,21 @@
+#!/bin/sh
+# Wi-Fi turns itself off while a network cable is connected, and back on when
+# the cable is unplugged.
+#
+# Why: idle Wi-Fi keeps scanning for networks, and on USB adapters that do
+# Wi-Fi and Bluetooth with one antenna (TP-Link Archer T2UB Nano...),
+# Bluetooth pauses during every scan, so headphones stutter. With a cable,
+# Wi-Fi isn't needed anyway.
+#
+# NetworkManager runs this (as root) when a connection goes up or down:
+# $1 is the interface, $2 what happened. Only cable events count, so turning
+# Wi-Fi on yourself while wired is left alone until the cable changes.
+
+[ "$2" = up ] || [ "$2" = down ] || exit 0
+[ "$(nmcli -g GENERAL.TYPE device show "$1" 2>/dev/null)" = ethernet ] || exit 0
+
+if nmcli -t -f TYPE,STATE device | grep -q '^ethernet:connected$'; then
+    nmcli radio wifi off
+else
+    nmcli radio wifi on
+fi

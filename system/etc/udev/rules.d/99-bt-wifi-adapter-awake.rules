@@ -1,0 +1,5 @@
+# TP-Link Archer T2UB Nano (Realtek RTL8821CU: Wi-Fi + Bluetooth on one USB stick).
+# Keep it awake: with USB power saving it naps after 2 seconds of quiet, and
+# waking it up delays Bluetooth audio packets (stutters, "Missing completion
+# reports" in the log). Only this adapter is affected.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="c820", TEST=="power/control", ATTR{power/control}="on"

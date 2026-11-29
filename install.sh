@@ -267,6 +267,44 @@ summary() {
 # (kwallet-pam). KWallet 6 can create it as "Default Keyring" instead, which
 # then asks for its password after every restart. Rename it, keeping a backup,
 # and make "kdewallet" the default wallet.
+# Bluetooth and Wi-Fi (docs/11-troubleshooting.md, "Bluetooth audio stutters"):
+#  - Wi-Fi turns off while a network cable is connected (all computers);
+#  - the TP-Link Archer T2UB Nano adapter stays awake (its udev rule only
+#    matches that adapter);
+#  - with that adapter plugged in, Bluetooth audio uses SBC instead of AAC.
+# Safe to run again: only files that changed are installed.
+bluetooth_wifi_fixes() {
+    local f=etc/NetworkManager/dispatcher.d/70-wifi-off-when-wired
+    if ! cmp -s "$REPO/system/$f" "/$f" 2>/dev/null; then
+        try "Wi-Fi off when wired" sudo install -D -m 755 -o root -g root "$REPO/system/$f" "/$f"
+    fi
+    systemctl is-enabled -q NetworkManager-dispatcher.service 2>/dev/null ||
+        try "Wi-Fi off when wired" sudo systemctl enable --now NetworkManager-dispatcher.service
+
+    f=etc/udev/rules.d/99-bt-wifi-adapter-awake.rules
+    if ! cmp -s "$REPO/system/$f" "/$f"; then
+        try "Bluetooth adapter awake" sudo install -D -m 644 "$REPO/system/$f" "/$f"
+        try "Bluetooth adapter awake" sudo udevadm control --reload
+        try "Bluetooth adapter awake" sudo udevadm trigger --action=add --subsystem-match=usb \
+            --attr-match=idVendor=0bda --attr-match=idProduct=c820
+    fi
+
+    local adapter=no d
+    for d in /sys/bus/usb/devices/*; do
+        if [[ $(cat "$d/idVendor" 2>/dev/null) == 0bda && $(cat "$d/idProduct" 2>/dev/null) == c820 ]]; then
+            adapter=yes
+        fi
+    done
+    if [[ $adapter == yes ]]; then
+        local conf=$HOME/.config/wireplumber/wireplumber.conf.d/51-bluetooth-sbc.conf
+        if ! cmp -s "$REPO/system/wireplumber/51-bluetooth-sbc.conf" "$conf"; then
+            place "$REPO/system/wireplumber/51-bluetooth-sbc.conf" "$conf"
+            # headphones reconnect with the new codec (sound pauses for a second)
+            run systemctl --user restart wireplumber >/dev/null 2>&1 || true
+        fi
+    fi
+}
+
 fix_wallet_name() {
     local dir=$HOME/.local/share/kwalletd rc=$HOME/.config/kwalletrc f old
     # The wallet to rename: the one kwalletrc names, or "Default Keyring"
@@ -371,6 +409,7 @@ if [[ $UPDATE == yes ]]; then
     done < <(find "$REPO/home" -type f -print0)
     echo "  checked"
     fix_wallet_name
+    bluetooth_wifi_fixes
 
     # 4. Desktop settings (safe to apply again)
     for setting in "color-scheme prefer-dark" "gtk-theme adw-gtk3-dark" "icon-theme Papirus-Dark" \
@@ -573,6 +612,9 @@ fi
 
 # The keyring: name it so logging in unlocks it (see fix_wallet_name)
 fix_wallet_name
+
+# Bluetooth audio and Wi-Fi (see bluetooth_wifi_fixes)
+bluetooth_wifi_fixes
 
 # Java: make sure one is set as the default. Removing the default Java (for
 # example an older version) leaves none, and then "java" isn't found.

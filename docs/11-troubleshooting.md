@@ -584,6 +584,53 @@ journalctl --user -u bt-trust-audio         # what it trusted, and when
 
 The script is `~/.local/bin/bt-trust-audio`.
 
+## Bluetooth audio stutters
+
+**What happened:** on the desktop PC (TP-Link Archer T2UB Nano adapter),
+Bluetooth headphones cut out now and then. The log showed bursts of:
+
+```text
+spa.bluez5.sink.media: Missing completion reports for packet ... Bluetooth adapter firmware bug?
+```
+
+That means audio packets didn't get out in time.
+
+**Why (three reasons, all common with small USB Wi-Fi + Bluetooth adapters):**
+
+1. **USB power saving:** the adapter napped after 2 seconds of quiet, and
+   waking it up delayed audio packets.
+2. **Idle Wi-Fi scanning:** with a network cable in, Wi-Fi isn't used but
+   still scans for networks every few minutes. Wi-Fi and Bluetooth share the
+   adapter's one antenna, and Bluetooth pauses during each scan.
+3. **AAC codec:** it sends audio at a fixed high rate and stutters when the
+   signal gets weak, instead of lowering quality a little like SBC does.
+
+**Fix (included, `install.sh` sets it up):**
+
+| What | File |
+| --- | --- |
+| The adapter stays awake (only that adapter) | `/etc/udev/rules.d/99-bt-wifi-adapter-awake.rules` |
+| Wi-Fi turns off while a cable is connected, and on again when it's unplugged (all computers) | `/etc/NetworkManager/dispatcher.d/70-wifi-off-when-wired` |
+| Bluetooth audio uses SBC (only where that adapter is plugged in) | `~/.config/wireplumber/wireplumber.conf.d/51-bluetooth-sbc.conf` |
+
+**Checks:**
+
+```bash
+cat /sys/bus/usb/devices/*/power/control   # the adapter's line should say "on"
+nmcli radio wifi                            # "disabled" while the cable is in
+pactl list cards | grep 'Active Profile'    # a2dp-sink-sbc for the headphones
+journalctl -b | grep -c 'Missing completion' # should stop growing
+```
+
+**Also helps:** the adapter's antenna is tiny, and a metal PC case blocks
+part of the signal. A short USB extension cable that puts the adapter on the
+desk, in sight of you, makes the connection much stronger. Keep it away from
+USB 3 devices and cables (blue ports), which give off noise on Bluetooth's
+frequency.
+
+To use Wi-Fi while the cable is in, turn it on yourself (`nmcli radio wifi on`
+or the Wi-Fi icon): it stays on until the cable is plugged in or out again.
+
 ## A USB Wi-Fi / Bluetooth adapter
 
 **Tested:** TP-Link Archer T2UB Nano (AC600 Wi-Fi + Bluetooth 4.2, Realtek RTL8821CU chip) on the desktop PC. **Nothing to install:** the kernel's `rtw88_8821cu` driver and the firmware in `linux-firmware` handle both Wi-Fi and Bluetooth. Plug it in and:
