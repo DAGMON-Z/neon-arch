@@ -208,6 +208,7 @@ NetworkManager connects to Wi-Fi (use nmtui). bluez is the Bluetooth system and 
 | `networkmanager` | Network connection manager and user applications |
 | `network-manager-applet` | Applet for managing network connections |
 | `wpa_supplicant` | A utility providing key negotiation for WPA wireless networks |
+| `wireless-regdb` | Which Wi-Fi channels and power are allowed in each country. Without it, Wi-Fi uses the strictest worldwide rules (fewer 5 GHz channels, lower power); with it, the country is taken from your router |
 | `bluez` | Daemons for the bluetooth protocol stack |
 | `bluez-utils` | Development and debugging utilities for the bluetooth protocol stack |
 

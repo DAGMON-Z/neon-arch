@@ -35,6 +35,7 @@ kwallet-pam
 mission-center
 neovim
 networkmanager
+wireless-regdb
 noto-fonts
 noto-fonts-emoji
 openssh

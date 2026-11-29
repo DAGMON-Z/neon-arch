@@ -571,6 +571,24 @@ right-click the device and choose **Trust**, then disconnect and connect again.
 > headphones to headset mode on purpose, because only that mode has a
 > microphone. They switch back when the call ends.
 
+## A USB Wi-Fi / Bluetooth adapter
+
+**Tested:** TP-Link Archer T2UB Nano (AC600 Wi-Fi + Bluetooth 4.2, Realtek RTL8821CU chip) on the desktop PC. **Nothing to install:** the kernel's `rtw88_8821cu` driver and the firmware in `linux-firmware` handle both Wi-Fi and Bluetooth. Plug it in and:
+
+- **Wi-Fi:** click the Wi-Fi icon in the top bar (opens `nmtui`) → *Activate a connection* → pick your network → type the password. Or in a terminal: `nmcli device wifi connect "NETWORK NAME" --ask`.
+- **Bluetooth:** click the Bluetooth icon in the top bar (opens Blueman) to pair devices.
+
+With a cable plugged in too, the cable is used first and Wi-Fi is the backup.
+
+**Checks if something doesn't show up:**
+
+- `ip -br link`: a Wi-Fi interface (a name starting with `wl`) should be listed.
+- `nmcli device`: the Wi-Fi line should say `disconnected` or `connected`, not `unavailable`.
+- `bluetoothctl show`: should say `Powered: yes`.
+- `journalctl -k -b | grep -iE "rtw|bluetooth: hci"`: driver and firmware messages.
+- Some Realtek adapters first pretend to be a USB drive (with Windows drivers on it). Recent kernels switch them to Wi-Fi by themselves; if `ip -br link` shows no Wi-Fi interface, unplug it and plug it in again.
+- Use a USB port on the back of the PC (or a short extension cable) for better signal than the front panel.
+
 ## A program froze and won't close
 
 **What happened:** a window stops responding, and `SUPER + C` does nothing. `SUPER + C` asks the program politely to close, and a frozen program can't answer.
