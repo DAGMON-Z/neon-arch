@@ -101,7 +101,8 @@ each part.
   requests on purpose (use `SUPER + F`).
 - **Task manager:** `CTRL+SHIFT+Esc` opens Mission Center, like Windows' Task
   Manager: every running app with **End Task**, and live usage graphs.
-- **BEMO:** `SUPER + SHIFT + C` starts or finishes a coffee with BEMO.
+- **BEMO:** `SUPER + SHIFT + C` starts or finishes a coffee with BEMO, and
+  `SUPER + B` hides it or brings it back.
 - **Safety:** `allow_session_lock_restore` lets you restart the lock screen if
   it crashes (see [chapter 6](06-lockscreen.md)).
 

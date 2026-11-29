@@ -13,6 +13,7 @@ while you code, slowly while you read, and stop when it sleeps.
 | Work (terminal, code editor, GitHub or localhost in the browser) | Types on its own laptop, with code scrolling on the screen |
 | Study (PDFs, Obsidian, LibreOffice, browser tabs about a course or lecture) | Puts on glasses and reads a book, turning the pages |
 | Have a coffee (`SUPER + SHIFT + C`) | Drinks one too, sipping with its eyes closed |
+| Press `SUPER + B` | Says bye, hops and drops out of sight. Press it again and BEMO bounces back up and greets you |
 | Step away for 5 minutes, or lock the screen | Falls asleep in a nightcap |
 | Come back | Yawns and tells you how long you were gone |
 | Focus for 50 minutes in a row | Stretches and asks you to stretch too (also as a notification) |
@@ -56,6 +57,7 @@ It starts with Hyprland (`hl.exec_cmd("~/.local/bin/bemo run")` in
 bemo run            # start it (Hyprland does this at login)
 bemo run --demo     # show every mood, 7 seconds each
 bemo coffee         # start or finish a coffee together
+bemo toggle         # hide it / bring it back (SUPER + B); starts it if it isn't running
 bemo away           # put it to sleep;  bemo back  wakes it
 bemo say hello      # make it say something
 bemo stats          # today's work time, study time and coffees
@@ -95,6 +97,9 @@ Stats are kept for 60 days in `~/.local/state/bemo/stats.json`.
   missing package shows as `Namespace GtkLayerShell not available`: install
   `gtk-layer-shell`.
 - **"bemo is already running":** it is. Run `bemo quit` first.
+- **BEMO is gone after logging in:** it was hidden with `SUPER + B`, and it
+  stays hidden until you press `SUPER + B` again (it still counts your focus
+  time meanwhile). The file `~/.local/state/bemo/hidden` marks it as hidden.
 - **It never falls asleep:** check that its idle watcher runs with
   `pgrep -a hypridle`. There should be one line ending in `bemo-hypridle.conf`
   besides your own `hypridle`. A playing video keeps it awake on purpose.

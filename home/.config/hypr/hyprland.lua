@@ -494,3 +494,4 @@ hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screens
 
 -- BEMO: start or finish a coffee together (BEMO drinks one too)
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.local/bin/bemo coffee"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.local/bin/bemo toggle")) -- hide BEMO / bring it back (starts it if it isn't running)

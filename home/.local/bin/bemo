@@ -11,6 +11,7 @@ Usage:
   bemo run            start the buddy
   bemo run --demo     cycle through every mood (preview)
   bemo coffee         start / stop a coffee together
+  bemo toggle         hide BEMO / bring it back (SUPER + B); starts it if it isn't running
   bemo away | back    tell BEMO you left / came back (hypridle calls these)
   bemo say TEXT       make BEMO say something
   bemo stats          print today's focus time
@@ -38,6 +39,7 @@ SOCK = RUNTIME / "bemo.sock"
 STATUS = RUNTIME / "bemo.json"
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "bemo"
 STATS_FILE = STATE_DIR / "stats.json"
+HIDDEN_FILE = STATE_DIR / "hidden"   # exists while BEMO is hidden (kept across restarts)
 CONFIG_FILE = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "bemo/config.json"
 
 DEFAULTS = {
@@ -128,13 +130,14 @@ def fmt_dur(seconds):
 
 # ---------------------------------------------------------------- client side
 
-def send(cmd):
+def send(cmd, quiet=False):
     s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     try:
         s.sendto(cmd.encode(), str(SOCK))
         return 0
     except (FileNotFoundError, ConnectionRefusedError):
-        print("bemo is not running (start it with: bemo run)", file=sys.stderr)
+        if not quiet:
+            print("bemo is not running (start it with: bemo run)", file=sys.stderr)
         return 1
     finally:
         s.close()
@@ -193,6 +196,9 @@ class Bemo:
         self.drag_vx = 0.0
         self.GtkLayerShell = GtkLayerShell
         self.ev_buf = b""
+        # Hiding (SUPER + B): BEMO keeps running out of sight, so focus time still counts
+        self.hidden = HIDDEN_FILE.exists()
+        self.anim = None           # ("out" | "in", start time) while sliding away or back
 
         win = Gtk.Window()
         win.set_title("bemo")
@@ -221,8 +227,11 @@ class Bemo:
         area.connect("button-press-event", self.on_click)
         win.add(area)
         win.connect("destroy", lambda *_: self.quit())
-        win.show_all()
         self.win, self.area = win, area
+        if self.hidden:
+            area.show()            # ready for later, but the window stays unmapped
+        else:
+            win.show_all()
 
         self._listen_commands()
         if not demo:
@@ -240,7 +249,8 @@ class Bemo:
             add_signal = lambda sig: GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, self.quit)
         for sig in (signal.SIGINT, signal.SIGTERM):
             add_signal(sig)
-        self.say("hi! I'm BEMO" if not demo else "hi! I'm BEMO. preview mode", 4)
+        if not self.hidden:
+            self.say("hi! I'm BEMO" if not demo else "hi! I'm BEMO. preview mode", 4)
         self._tick()
 
     # ------------------------------------------------------------ state
@@ -428,6 +438,8 @@ class Bemo:
             self.come_back()
         elif word == "say" and rest:
             self.say(rest[:80], 5)
+        elif word == "toggle":
+            self.toggle_hidden()
         elif word == "quit":
             self.quit()
         return True
@@ -585,8 +597,77 @@ class Bemo:
         return False
 
     def _frame(self):
-        self.area.queue_draw()
+        if not self.hidden or self.anim:
+            self.area.queue_draw()
         return True
+
+    # ------------------------------------------------------------ hide / show
+
+    OUT_TIME, IN_TIME = 0.75, 0.8
+
+    def toggle_hidden(self):
+        if self.anim:                       # pressed again mid-way: turn around
+            kind, _ = self.anim
+            if kind == "out":
+                self._show()
+            else:
+                self._hide()
+        elif self.hidden:
+            self._show()
+        else:
+            self._hide()
+
+    def _hide(self):
+        self.hidden = True
+        self.say(random.choice(["bye!", "see you!", "brb!", "ok, hiding!"]), 1.2)
+        self.anim = ("out", time.monotonic())
+        self.win.input_shape_combine_region(self.cairo.Region())   # no clicks while leaving
+        self._click_rect = None
+        try:
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            HIDDEN_FILE.touch()
+        except OSError:
+            pass
+        self.GLib.timeout_add(int(self.OUT_TIME * 1000) + 30, self._finish_hide)
+
+    def _finish_hide(self):
+        if self.hidden and self.anim and self.anim[0] == "out":
+            self.anim = None
+            self.win.hide()
+        return False
+
+    def _show(self):
+        self.hidden = False
+        HIDDEN_FILE.unlink(missing_ok=True)
+        self.anim = ("in", time.monotonic())
+        self.win.show_all()
+        self.bubble = None
+        self.GLib.timeout_add(int(self.IN_TIME * 600), lambda: self.say(random.choice(
+            ["I'm back!", "missed me?", "hi again!", "ready when you are!", "*stretches*"]), 3) and False)
+        self.GLib.timeout_add(int(self.IN_TIME * 1000) + 30, self._finish_show)
+
+    def _finish_show(self):
+        if not self.hidden and self.anim and self.anim[0] == "in":
+            self.anim = None
+            self.hop_until = time.monotonic() + 0.5     # a happy little hop when it lands
+        return False
+
+    def anim_offset(self, now):
+        """(how far BEMO is pushed down, opacity) while sliding away or back."""
+        if not self.anim:
+            return 0.0, 1.0
+        kind, start = self.anim
+        if kind == "out":
+            p = min(1.0, (now - start) / self.OUT_TIME)
+            if p < 0.25:                                  # a small hop first...
+                q = p / 0.25
+                return -14 * math.sin(q * math.pi / 2), 1.0
+            q = (p - 0.25) / 0.75                         # ...then drops out of sight
+            return -14 + (self.H + 14) * q * q, 1.0 - q ** 3
+        p = min(1.0, (now - start) / self.IN_TIME)        # rises with a little overshoot
+        c = 1.70158
+        back = 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+        return (1 - back) * self.H, min(1.0, p * 2.5)
 
     def update_click_area(self, m, base_y):
         """Only BEMO itself takes clicks. The window is bigger than BEMO (room
@@ -621,13 +702,20 @@ class Bemo:
         self.last_frame = now
         m = self.mode()
 
+        # sliding away / coming back (SUPER + B): draw everything shifted and faded
+        offset, alpha = self.anim_offset(now)
+        if self.anim:
+            cr.push_group()
+            cr.translate(0, offset)
+
         speed = {"work": 8, "study": 2.2, "idle": 1.0, "coffee": 1.5, "sleep": 0,
                  "wake": 5, "stretch": 3}.get(m, 1)
         self.reel_angle += speed * dt
         target_cx = 92 if m == "work" else self.W / 2
         self.cx += (target_cx - self.cx) * min(1, dt * 6)
         base_y = self.H - 16
-        self.update_click_area(m, base_y)
+        if not self.anim:
+            self.update_click_area(m, base_y)
 
         bob = {"idle": math.sin(t * 2) * 1.5,
                "work": abs(math.sin(t * 9)) * 0.8,
@@ -666,6 +754,10 @@ class Bemo:
 
         if self.bubble and now < self.bubble[2]:
             self.draw_bubble(cr, self.bubble, now, base_y)
+
+        if self.anim:
+            cr.pop_group_to_source()
+            cr.paint_with_alpha(max(0.0, alpha))
 
     # helpers
     @staticmethod
@@ -1161,6 +1253,14 @@ def main(argv):
     if cmd == "run":
         buddy = Bemo(demo="--demo" in argv)
         buddy.Gtk.main()
+        return 0
+    if cmd == "toggle":
+        if send("toggle", quiet=True) == 0:
+            return 0
+        # not running: start it, shown
+        HIDDEN_FILE.unlink(missing_ok=True)
+        subprocess.Popen([sys.argv[0], "run"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
     if cmd in ("coffee", "away", "back", "quit"):
         return send(cmd)

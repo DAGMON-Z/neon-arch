@@ -148,6 +148,7 @@ laptops. See [power management](docs/12-power-management.md).
 | `SUPER + Print` | Screenshot of the whole screen, saved to `~/Pictures/Screenshots` and copied |
 | `SUPER + SHIFT + Print` | Screenshot of an area, saved and copied |
 | `SUPER + SHIFT + C` | Start or finish a coffee with [BEMO](docs/18-bemo.md) |
+| `SUPER + B` | Hide [BEMO](docs/18-bemo.md) or bring it back |
 | Volume and brightness keys | Change level, with an on-screen popup |
 | `Alt + Shift` | Switch keyboard layout (English and Arabic) |
 | `SUPER + L` | Lock the screen (unlock with your password) |
