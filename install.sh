@@ -378,6 +378,8 @@ if [[ $UPDATE == yes ]]; then
         try "desktop settings" gsettings set org.gnome.desktop.interface $setting
     done
     try "desktop settings" gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11'
+    # title bar buttons of GTK 4 apps (minimize works through the hypr-minimize plugin)
+    try "desktop settings" gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,close'
     try "desktop settings" xdg-mime default thunar.desktop inode/directory
 
     # 5. Services: turn on only the ones that are off
@@ -482,6 +484,10 @@ if [[ $UPDATE == yes ]]; then
             fi
             run hyprctl -i 0 dispatch "hl.dsp.exec_cmd(\"$HOME/.local/bin/bemo run\")" >/dev/null || true
         fi
+        # Minimize buttons: build (if needed) and load the hypr-minimize plugin
+        if [[ -x $HOME/.local/bin/hypr-minimize ]]; then
+            run hyprctl -i 0 dispatch "hl.dsp.exec_cmd(\"$HOME/.local/bin/hypr-minimize\")" >/dev/null || true
+        fi
         echo
         echo "Reloaded Hyprland, Waybar, dunst and BEMO. Reopen apps to see their changes."
     fi
@@ -558,6 +564,8 @@ if ask "Step 4: set dark mode, Papirus icons, cursor, monospace font, and Thunar
     try "desktop settings" gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors
     try "desktop settings" gsettings set org.gnome.desktop.interface cursor-size 24
     try "desktop settings" gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11'
+    # title bar buttons of GTK 4 apps (minimize works through the hypr-minimize plugin)
+    try "desktop settings" gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,close'
     # Open folders with Thunar
     try "desktop settings" xdg-mime default thunar.desktop inode/directory
 fi

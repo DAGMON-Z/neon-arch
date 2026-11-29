@@ -602,28 +602,34 @@ With a cable plugged in too, the cable is used first and Wi-Fi is the backup.
 ## The minimize button does nothing
 
 **What happened:** clicking an app's minimize button (the `–` at the top right)
-did nothing.
+did nothing. In Discord it even froze the window until `SUPER + F`: the app
+thought it was minimized and stopped drawing, while the window stayed on screen.
 
-**Why:** Hyprland has no "minimized" windows: a window is either on a
-workspace or on a hidden special workspace. The app does send the request
-(`set_minimized`), but Hyprland 0.57.2 drops it: the `window.minimize` Lua
-event, `window.update_state` and the event socket (`socket2`) all stay silent,
-for Wayland and X11 apps alike (tested). That event only fires when a taskbar
-asks to minimize a window. So the config can't turn the button into "hide".
+**Why:** Hyprland has no "minimized" windows, and Hyprland 0.57 drops an app's
+own minimize request. Its `window.minimize` event only fires when a taskbar
+asks, never for the app's button (tested with Wayland and X11 apps).
 
-The maximize button is turned off on purpose: the `suppress-maximize-events`
+**Fix (included):** the **hypr-minimize** plugin
+(`~/.local/share/hypr-minimize/main.cpp`) listens to each window's state
+requests and turns a minimize request into the `window.minimize` event.
+`hyprland.lua` handles it by moving the window to the hidden drawer, exactly
+like `SUPER + S`, so `SUPER + S` brings it back. It works for every app,
+whether it uses the system title bar or draws its own (Discord, VS Code).
+
+If minimize stops working (for example right after a Hyprland update, before
+logging in again):
+
+1. `hyprctl plugin list` should show `Plugin hypr-minimize`.
+2. If not, run `~/.local/bin/hypr-minimize`: it rebuilds the plugin for the
+   running Hyprland and loads it. A plugin built for another Hyprland version
+   is simply refused, so nothing breaks while it's out of date.
+3. If it still fails, read `~/.local/state/hypr-minimize.log`. Building needs
+   `g++` and `pkg-config` (from `base-devel`) and Hyprland's headers (part of
+   the `hyprland` package).
+
+The maximize button stays turned off on purpose: the `suppress-maximize-events`
 rule in `hyprland.lua` ignores apps asking to be maximized, because many ask
-for it when they open, which breaks tiling.
-
-**Fix:** the dead buttons are hidden. `gtk-decoration-layout=menu:close` in
-`~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini` leaves
-only the close button (apps already open keep their old buttons until they
-restart). Use the keyboard instead:
-
-- `SUPER + S` hides the window, and `SUPER + S` again brings it back.
-- `SUPER + F` maximizes it, `SUPER + SHIFT + F` makes it fullscreen.
-
-Apps that draw their own title bar (VS Code, Discord) keep their buttons.
+for it when they open, which breaks tiling. Use `SUPER + F`.
 
 ## General tips
 

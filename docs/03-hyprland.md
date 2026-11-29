@@ -85,9 +85,18 @@ each part.
 - **Calculator:** the keyboard's Calculator key (if it has one) opens GNOME
   Calculator, as a small floating window. Its menu switches to **Advanced** for
   scientific functions, or **Programming** for binary and hex.
-- **Title bar buttons:** apps show only a close button
-  (`gtk-decoration-layout=menu:close` in `~/.config/gtk-3.0/settings.ini` and
-  `gtk-4.0`), because minimize and maximize from apps do nothing here.
+- **Minimize buttons:** the `–` button of any app (Discord, VS Code, GTK apps...)
+  hides the window like `SUPER + S`, and `SUPER + S` brings it back. Hyprland
+  itself ignores minimize buttons; a small plugin, **hypr-minimize**, passes
+  them on as the `window.minimize` event, which `hyprland.lua` handles. At
+  login, `~/.local/bin/hypr-minimize` builds the plugin for the installed
+  Hyprland (only the first time and after Hyprland updates, about 10 seconds)
+  and loads it. Source: `~/.local/share/hypr-minimize/main.cpp`; build log:
+  `~/.local/state/hypr-minimize.log`.
+- **Title bar buttons:** GTK apps show minimize and close
+  (`gtk-decoration-layout=menu:minimize,close` in `~/.config/gtk-3.0/settings.ini`
+  and `gtk-4.0`). Maximize is left out because `hyprland.lua` ignores maximize
+  requests on purpose (use `SUPER + F`).
 - **Task manager:** `CTRL+SHIFT+Esc` opens Mission Center, like Windows' Task
   Manager: every running app with **End Task**, and live usage graphs.
 - **BEMO:** `SUPER + SHIFT + C` starts or finishes a coffee with BEMO.

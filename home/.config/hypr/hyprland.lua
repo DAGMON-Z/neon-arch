@@ -335,6 +335,12 @@ end
 -- If several windows are hidden, each press brings back the newest one.
 local DRAWER = "special:drawer"
 
+local function hide_window(w)
+	if w then
+		hl.dispatch(hl.dsp.window.move({ workspace = DRAWER, window = "address:" .. w.address, follow = false }))
+	end
+end
+
 local function drawer_toggle()
 	-- Bring back: the window hidden last is the one focused most recently
 	-- (the lowest focus_history_id)
@@ -352,13 +358,20 @@ local function drawer_toggle()
 		return
 	end
 	-- Hide the window you're using
-	local w = hl.get_active_window()
-	if w then
-		hl.dispatch(hl.dsp.window.move({ workspace = DRAWER, window = "address:" .. w.address, follow = false }))
-	end
+	hide_window(hl.get_active_window())
 end
 
 hl.bind(mainMod .. " + S", drawer_toggle)
+
+-- Minimize buttons ("—" in Discord, VS Code, GTK apps...) hide the window the
+-- same way, and SUPER + S brings it back. Hyprland itself ignores minimize
+-- buttons; the hypr-minimize plugin (~/.local/bin/hypr-minimize, started
+-- below) passes them on as this event.
+hl.on("window.minimize", function(w, minimized)
+	if minimized then
+		hide_window(w)
+	end
+end)
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -468,6 +481,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.local/bin/set-wallpaper --restore") -- wallpaper with awww (hyprpaper.conf kept as backup)
 	hl.exec_cmd("wl-paste --watch cliphist store")
 	hl.exec_cmd("~/.local/bin/bemo run") -- BEMO, the desk buddy in the bottom-right corner
+	hl.exec_cmd("~/.local/bin/hypr-minimize") -- makes minimize buttons work (builds the plugin the first time)
 end)
 -- Screenshots. The script saves to ~/Pictures/Screenshots (creating it if
 -- needed) and shows a notification, so you can see that it worked.

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Makes the minimize button of every program work: builds the hypr-minimize
+# plugin for the installed Hyprland (only when needed: first time, after a
+# Hyprland update, or when its source changed), then loads it.
+# Started by hyprland.lua at login. The source is ~/.local/share/hypr-minimize/main.cpp.
+set -euo pipefail
+
+SRC="$HOME/.local/share/hypr-minimize/main.cpp"
+OUT="$HOME/.local/lib/hyprland/hypr-minimize.so"
+HYPR="$(command -v Hyprland)"
+LOG="$HOME/.local/state/hypr-minimize.log"
+mkdir -p "$(dirname "$OUT")" "$(dirname "$LOG")"
+
+if [[ ! -f $OUT || $OUT -ot $HYPR || $OUT -ot $SRC ]]; then
+    echo "$(date '+%F %T') building for $(hyprctl version | head -1)" >>"$LOG"
+    # Hyprland's headers come with the hyprland package; g++ and pkg-config with base-devel
+    if ! g++ -shared -fPIC --no-gnu-unique -std=c++2b -O2 "$SRC" -o "$OUT.new" \
+            $(pkg-config --cflags hyprland pixman-1 libdrm) >>"$LOG" 2>&1; then
+        echo "$(date '+%F %T') build failed (see above); minimize buttons stay inactive" >>"$LOG"
+        exit 1
+    fi
+    hyprctl plugin unload "$OUT" >/dev/null 2>&1 || true
+    mv "$OUT.new" "$OUT"
+fi
+
+hyprctl plugin list 2>/dev/null | grep -q "Plugin hypr-minimize" || hyprctl plugin load "$OUT" >>"$LOG" 2>&1
