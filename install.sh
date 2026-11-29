@@ -393,7 +393,8 @@ if [[ $UPDATE == yes ]]; then
         try "system services" sudo systemctl enable --now "${off[@]}"
     fi
     systemctl is-enabled -q sddm.service 2>/dev/null || try "login screen service" sudo systemctl enable sddm.service
-    run systemctl --user enable --now hyprpolkitagent.service hypridle.service >/dev/null 2>&1 || true
+    run systemctl --user daemon-reload >/dev/null 2>&1 || true
+    run systemctl --user enable --now hyprpolkitagent.service hypridle.service bt-trust-audio.service >/dev/null 2>&1 || true
 
     # Automatic power-saver: update its files only if it's installed and changed
     for f in usr/local/bin/power-profile-auto etc/udev/rules.d/99-power-profile-auto.rules \
@@ -606,11 +607,12 @@ if ask "Turn on services?"; then
         power-profiles-daemon.service thermald.service
     # sddm is only enabled, not started, so it can't interrupt a running session
     try "login screen service" sudo systemctl enable sddm.service
-    if ! run systemctl --user enable --now hyprpolkitagent.service hypridle.service \
+    run systemctl --user daemon-reload >/dev/null 2>&1 || true
+    if ! run systemctl --user enable --now hyprpolkitagent.service hypridle.service bt-trust-audio.service \
             pipewire.socket pipewire-pulse.socket wireplumber.service; then
         echo "  Could not start your user services now (normal outside Hyprland)."
         echo "  Run this after logging in to Hyprland:"
-        echo "  systemctl --user enable --now hyprpolkitagent.service hypridle.service"
+        echo "  systemctl --user enable --now hyprpolkitagent.service hypridle.service bt-trust-audio.service"
     fi
 fi
 

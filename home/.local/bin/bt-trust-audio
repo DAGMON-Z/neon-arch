@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Trusts Bluetooth headphones and speakers by themselves.
+#
+# Headphones start their good-sound connection (A2DP, "High Fidelity
+# Playback") themselves, and Linux refuses it from a device that isn't
+# trusted. Then only the phone-call mode connects and music sounds muffled
+# (docs/11-troubleshooting.md, "Bluetooth headphones sound bad").
+#
+# This watches Bluetooth: when an audio device is paired or connects without
+# being trusted, it trusts it and reconnects it once, so the good mode comes
+# up. Other devices (phones, keyboards...) are left alone.
+# Runs as a user service: systemctl --user status bt-trust-audio
+
+set -uo pipefail
+
+# Audio Sink (A2DP), Handsfree, Headset
+AUDIO='UUID: .*\((0000110b|0000111e|00001108)-'
+
+trust_if_audio() {
+    local mac=$1 info
+    info=$(bluetoothctl info "$mac" 2>/dev/null) || return 0
+    grep -q "Paired: yes" <<<"$info" || return 0
+    grep -q "Trusted: yes" <<<"$info" && return 0
+    grep -qiE "$AUDIO" <<<"$info" || return 0
+    local name
+    name=$(sed -n 's/^\s*Name: //p' <<<"$info" | head -1)
+    bluetoothctl trust "$mac" >/dev/null || return 0
+    echo "trusted $name ($mac)"
+    # Connected in phone-call mode only: reconnect so the good mode connects too
+    if grep -q "Connected: yes" <<<"$info"; then
+        bluetoothctl disconnect "$mac" >/dev/null
+        sleep 2
+        bluetoothctl connect "$mac" >/dev/null && echo "reconnected $name"
+    fi
+    command -v notify-send >/dev/null && notify-send -a Bluetooth "Bluetooth" "Trusted $name for good sound quality" || true
+}
+
+# Devices paired before this started
+for mac in $(bluetoothctl devices Paired 2>/dev/null | awk '{print $2}'); do
+    trust_if_audio "$mac"
+done
+
+# Then every pairing or connection from now on. BlueZ announces them on the
+# system bus as property changes of /org/bluez/hciN/dev_AA_BB_CC_DD_EE_FF.
+gdbus monitor --system --dest org.bluez 2>/dev/null | while IFS= read -r line; do
+    [[ $line == *PropertiesChanged* && $line == *org.bluez.Device1* ]] || continue
+    [[ $line == *"'Paired': <true>"* || $line == *"'Connected': <true>"* || $line == *"'ServicesResolved': <true>"* ]] || continue
+    dev=$(grep -oE 'dev(_[0-9A-F]{2}){6}' <<<"$line" | head -1) || continue
+    [[ -n $dev ]] || continue
+    mac=${dev#dev_}
+    sleep 1 # let BlueZ finish reading the device's services
+    trust_if_audio "${mac//_/:}"
+done

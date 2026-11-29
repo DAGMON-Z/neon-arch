@@ -571,6 +571,19 @@ right-click the device and choose **Trust**, then disconnect and connect again.
 > headphones to headset mode on purpose, because only that mode has a
 > microphone. They switch back when the call ends.
 
+**Automatic (included):** the `bt-trust-audio` user service does this by
+itself. When headphones or a speaker are paired or connect without being
+trusted, it trusts them and reconnects them once, so they come up in A2DP.
+Phones, keyboards and other devices are left alone. Tested on the desktop PC:
+untrusted headphones were trusted and back in `a2dp-sink` within seconds.
+
+```bash
+systemctl --user status bt-trust-audio      # is it running?
+journalctl --user -u bt-trust-audio         # what it trusted, and when
+```
+
+The script is `~/.local/bin/bt-trust-audio`.
+
 ## A USB Wi-Fi / Bluetooth adapter
 
 **Tested:** TP-Link Archer T2UB Nano (AC600 Wi-Fi + Bluetooth 4.2, Realtek RTL8821CU chip) on the desktop PC. **Nothing to install:** the kernel's `rtw88_8821cu` driver and the firmware in `linux-firmware` handle both Wi-Fi and Bluetooth. Plug it in and:

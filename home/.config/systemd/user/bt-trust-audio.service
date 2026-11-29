@@ -1,0 +1,12 @@
+[Unit]
+Description=Trust Bluetooth headphones and speakers by themselves (good sound quality)
+Documentation=file://%h/neon-arch/docs/11-troubleshooting.md
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/bt-trust-audio
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
