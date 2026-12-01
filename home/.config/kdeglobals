@@ -2,6 +2,9 @@
 
 [General]
 ColorScheme=TokyoNight
+# Dolphin's "Open Terminal Here" opens kitty (KDE would look for Konsole)
+TerminalApplication=kitty
+TerminalService=kitty.desktop
 
 [Icons]
 Theme=Papirus-Dark
