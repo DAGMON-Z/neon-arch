@@ -47,7 +47,7 @@ Try it:
 mkdir -p ~/cp && cd ~/cp && nvim a.cpp
 ```
 
-**The quick way:** press **`F6`**. It saves, compiles with the judge's flags
+**The quick way:** press **`F6`**. It saves, compiles like VS Code's Code Runner (plain `g++`)
 and runs your program in a terminal at the bottom. Type the input and press
 Enter: the answers appear right away, line by line. When the program ends,
 press any key to close the terminal. `F6` also runs C, Java and Python files.
@@ -182,25 +182,76 @@ and when you leave the file, switch to another app or quit Neovim
 (`~/.config/nvim/lua/autosave.lua`). Close a problem, open it later, and your
 code is there. `Ctrl + S` still works too.
 
-**Test your solution:** press **`F5`**, or `Space C t`. Neovim compiles with the judge's
-flags (`-std=c++20 -O2 -Wall`), runs every sample test, and shows each one as
-passed or failed, with your output next to the expected output. Press `q` to
-close the results.
+**Test your solution:** press **`F5`** (or `Ctrl + Alt + B`, like VS Code's
+CPH, or `Space C t`). Neovim compiles exactly like CPH in VS Code
+(`g++ file -D DEBUG -D CPH`, no `-O2`), runs every sample test, and shows the
+results in a panel on the right, each test passed or failed with your output
+next to the expected output. A test that runs longer than 3 seconds is stopped,
+like in CPH. Press `q` to close the results, `Ctrl + Alt + D` to show them again.
 
-The tests also turn on bug checks (`-fsanitize=address,undefined -D_GLIBCXX_DEBUG`).
-Reading past the end of an array (like `arr[i+1]` when `i` is the last index),
-an `int` that overflows, or a vector index out of range would otherwise print a
-random wrong answer, different from one computer or editor to another. With the
-checks, the test stops instead and its error box names the problem and the line
-(`stack-buffer-overflow ... a.cpp:20`). Only your local tests use them: what you
-submit is just your code.
+**Check for hidden bugs:** `Space C c` runs the tests again with bug checks
+(`-fsanitize=address,undefined -D_GLIBCXX_DEBUG`). Reading past the end of an
+array (like `arr[i+1]` when `i` is the last index), an `int` that overflows, or
+a vector index out of range can print a different answer on each computer,
+editor or judge, or even look right. The check names the problem and the line
+(`a.cpp:20: runtime error: index 3 out of bounds`). VS Code has no such key:
+use it when a test fails and the code looks right, or before submitting.
+
+### VS Code shortcuts
+
+These work like in VS Code (kitty passes the `Ctrl + Shift` ones to Neovim;
+see "Keys for Neovim" in `kitty.conf`).
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl + Alt + B` / `F5` | Run the sample tests (CPH) |
+| `Ctrl + Alt + N` / `F6` | Run the code in a terminal, you type the input (Code Runner) |
+| `Ctrl + Alt + M` | Stop the running program |
+| `Ctrl + Alt + D` | Show the test results again |
+| `Ctrl + Alt + S` / `F7` | Submit |
+| `Ctrl + S` | Save (auto save also works) |
+| `Ctrl + Z` / `Ctrl + Y` | Undo / redo |
+| `Ctrl + C` / `X` / `V` | Copy / cut / paste (the whole line when nothing is selected) |
+| `Ctrl + A` | Select all |
+| `Ctrl + D` | Select the word, again: add the next match (multiple cursors) |
+| `Ctrl + Shift + L` | A cursor on every match |
+| `Ctrl + Alt + Up / Down` | Add a cursor above / below (`Esc` = one cursor again) |
+| `Ctrl + /` | Comment / uncomment |
+| `Alt + Up / Down` | Move the line |
+| `Shift + Alt + Up / Down` | Copy the line up / down |
+| `Ctrl + Shift + K` | Delete the line |
+| `Ctrl + L` | Select the line |
+| `Ctrl + Enter` / `Ctrl + Shift + Enter` | New line below / above |
+| `Tab` / `Shift + Tab` | Indent / unindent |
+| `Home` | First character of the line, again: the very start |
+| `Ctrl + F` / `F3` / `Shift + F3` | Find / next / previous |
+| `Ctrl + H` | Replace |
+| `Ctrl + G` | Go to line |
+| `Ctrl + P` | Open a file |
+| `Ctrl + Shift + P` | Command palette |
+| `Ctrl + Shift + F` | Search in all files |
+| `Ctrl + B` / `Ctrl + Shift + E` | File sidebar |
+| `Ctrl + W` | Close the tab |
+| `Ctrl + Tab` / `Ctrl + PageDown / PageUp` | Next / previous tab |
+| `` Ctrl + ` `` / `` Ctrl + Shift + ` `` | Terminal / new terminal |
+| `F2` | Rename |
+| `F12` / `Shift + F12` | Go to definition / find references |
+| `Ctrl + .` | Quick fix |
+| `Ctrl + Shift + O` | Go to a function |
+| `Shift + Alt + F` | Format the file |
+| `Ctrl + Shift + [` / `]` | Fold / unfold |
+| `Ctrl + Space` | Show suggestions (they don't pop up by themselves, like your VS Code) |
+
+Errors and warnings appear under the code while you type, like VS Code's red
+squiggles (clangd).
 
 | Keys | Action |
 | --- | --- |
 | (nothing) | Problems and contests from the browser arrive by themselves |
 | `Space C r` | Make this Neovim listen (only if another one was listening) |
 | `Space C s` | Show whether this Neovim is listening |
-| `F5` or `Space C t` | Save, compile and run all sample tests |
+| `F5`, `Ctrl + Alt + B` or `Space C t` | Save, compile and run all sample tests |
+| `Space C c` | Run the tests with bug checks |
 | `F6` | Save, compile and run normally: type the input yourself |
 | `F7` | Save and submit the solution ([CPH Submit](#submit-with-f7-cph-submit)) |
 | `Space C a` | Add your own test |

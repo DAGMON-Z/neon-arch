@@ -110,25 +110,26 @@ return {
       },
     },
     opts = {
-      -- The judge's flags (-std=c++20 -O2), plus checks that catch hidden bugs:
-      -- reading past the end of an array, int overflow, a vector index out of
-      -- range. Without them such a bug prints a random wrong answer; with them
-      -- the test stops and shows the error and its line number.
-      --   -fsanitize=address,undefined  the checks (address = memory, undefined = overflow etc.)
-      --   -D_GLIBCXX_DEBUG              checks vector/string indexes too
-      --   -g -fno-omit-frame-pointer    so the error shows the line number
+      -- Compile and run exactly like VS Code's Competitive Programming Helper
+      -- (CPH): plain g++ with -D DEBUG -D CPH, no -O2, no extra checks, so
+      -- the tests give the same answers as in VS Code. (Space C c runs the
+      -- tests again with bug checks, see keymaps.lua.)
       -- The compiled program goes in "cph files" too, so the problem folder
       -- only shows your solutions
       compile_command = {
         cpp = {
           exec = "bash",
-          args = { "-c", 'mkdir -p "cph files" && g++ -std=c++20 -O2 -Wall -g -fno-omit-frame-pointer -fsanitize=address,undefined -D_GLIBCXX_DEBUG "$(FNAME)" -o "cph files/$(FNOEXT)"' },
+          args = { "-c", 'mkdir -p "cph files" && g++ "$(FNAME)" -o "cph files/$(FNOEXT)" -D DEBUG -D CPH' },
         },
       },
-      -- detect_leaks=0: don't report memory that is never freed (normal in CP)
       run_command = {
-        cpp = { exec = "env", args = { "ASAN_OPTIONS=detect_leaks=0", "cph files/$(FNOEXT)" } },
+        cpp = { exec = "cph files/$(FNOEXT)" },
       },
+      -- Like CPH: a test that runs longer than 3 seconds is stopped
+      maximum_time = 3000,
+      -- Like CPH: the results open as a panel on the right side of the screen
+      runner_ui = { interface = "split" },
+      split_ui = { position = "right", relative_to_editor = true, total_width = 0.35 },
       -- Competitive Companion sends to port 27121, where lua/cp/server.lua
       -- listens and passes problems on to competitest here
       companion_port = 27122,

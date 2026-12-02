@@ -41,3 +41,15 @@ require("stay_insert").setup()
 -- Auto save: 1 second after you stop typing, and when you leave a file,
 -- switch apps or quit (see lua/autosave.lua)
 require("autosave").setup()
+
+-- Tell kitty that Neovim is in front, so kitty passes Ctrl + Shift + P and
+-- the other VS Code keys to Neovim (see kitty.conf, "Keys for Neovim").
+-- The \27]1337;SetUserVar=... message sets the in_editor variable ("MQ==" is
+-- "1"); leaving or pausing Neovim clears it again.
+local function in_editor(on)
+  pcall(vim.api.nvim_ui_send, on and "\27]1337;SetUserVar=in_editor=MQ==\7" or "\27]1337;SetUserVar=in_editor\7")
+end
+local kitty_group = vim.api.nvim_create_augroup("kitty_in_editor", { clear = true })
+vim.api.nvim_create_autocmd({ "UIEnter", "VimResume", "FocusGained" }, { group = kitty_group, callback = function() in_editor(true) end })
+vim.api.nvim_create_autocmd({ "VimLeavePre", "VimSuspend" }, { group = kitty_group, callback = function() in_editor(false) end })
+in_editor(true) -- autocmds.lua loads after Neovim has started

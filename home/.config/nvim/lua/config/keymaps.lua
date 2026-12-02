@@ -59,12 +59,13 @@ map({ "n", "t" }, "<C-`>", function()
 end, { desc = "Toggle terminal" })
 
 -- Run the sample tests with F5: save, then run (works while typing too)
-map({ "n", "i", "v" }, "<F5>", function()
+local function run_tests()
   require("stay_insert").pause() -- back to typing after closing the results
   vim.cmd("stopinsert")
   vim.cmd("silent! write")
   vim.cmd("CompetiTest run")
-end, { desc = "Save and run sample tests" })
+end
+map({ "n", "i", "v" }, "<F5>", run_tests, { desc = "Save and run sample tests" })
 
 -- Run the code normally with F6: save, compile, and run it in a terminal where
 -- you type the input yourself. Press any key at the end to close the terminal.
@@ -76,8 +77,10 @@ local function run_command()
   local runner = vim.fn.stdpath("config") .. "/runner/"
   local build = {
     -- the compiled program goes in "cph files", next to the test files
-    cpp = "mkdir -p 'cph files' && g++ -std=c++20 -O2 -Wall -include " .. q(runner .. "flush.hpp") .. " " .. q(file) .. " -o " .. q("cph files/" .. name),
-    c = "mkdir -p 'cph files' && gcc -std=c17 -O2 -Wall -include " .. q(runner .. "flush.h") .. " " .. q(file) .. " -o " .. q("cph files/" .. name),
+    -- plain g++ / gcc like VS Code's Code Runner (no -O2), so the program
+    -- behaves the same as there
+    cpp = "mkdir -p 'cph files' && g++ -include " .. q(runner .. "flush.hpp") .. " " .. q(file) .. " -o " .. q("cph files/" .. name),
+    c = "mkdir -p 'cph files' && gcc -include " .. q(runner .. "flush.h") .. " " .. q(file) .. " -o " .. q("cph files/" .. name),
     java = "javac -d 'cph files' " .. q(file),
   }
   local run = {
@@ -103,7 +106,7 @@ local function run_command()
   return table.concat(lines, "\n")
 end
 
-map({ "n", "i", "v" }, "<F6>", function()
+local function run_code()
   require("stay_insert").pause() -- back to typing after the program finishes
   vim.cmd("stopinsert")
   vim.cmd("silent! write")
@@ -120,7 +123,8 @@ map({ "n", "i", "v" }, "<F6>", function()
   vim.schedule(function()
     Snacks.terminal.open({ "bash", "-c", cmd }, { cwd = cwd, auto_close = true, start_insert = true, auto_insert = true })
   end)
-end, { desc = "Save, compile and run" })
+end
+map({ "n", "i", "v" }, "<F6>", run_code, { desc = "Save, compile and run" })
 
 -- F7: save and submit with the CPH Submit browser extension (see lua/cp/server.lua)
 map({ "n", "i", "v" }, "<F7>", function()
@@ -157,6 +161,118 @@ local function line_keys(lhs_end, lhs_start)
 end
 line_keys("<C-]>", "<C-[>")
 line_keys("<C-د>", "<C-ج>") -- the same keys with the Arabic layout
+
+--------------------------------------------------------------------------
+-- More VS Code shortcuts. The kitty terminal passes the Ctrl + Shift ones
+-- to Neovim (see kitty.conf: "keys for Neovim").
+--------------------------------------------------------------------------
+
+-- Competitive Programming Helper (CPH) and Code Runner keys
+map({ "n", "i", "v" }, "<C-M-b>", run_tests, { desc = "Run test cases (CPH)" })
+map({ "n", "i", "v" }, "<C-M-n>", run_code, { desc = "Run code (Code Runner)" })
+map({ "n", "i", "v" }, "<C-M-d>", "<Cmd>CompetiTest show_ui<CR>", { desc = "Show test results again" })
+map({ "n", "i", "v" }, "<C-M-s>", function()
+  require("cp.server").submit()
+end, { desc = "Submit (CPH Submit)" })
+-- Stop the running program (Code Runner's Ctrl + Alt + M): like Ctrl + C
+map("t", "<C-M-m>", "<C-c>", { desc = "Stop the program" })
+
+-- Space C c: run the sample tests again with bug checks turned on (reading
+-- past the end of an array, int overflow, vector index out of range). VS Code
+-- doesn't have this: use it when a test fails and the code looks right.
+local function check_bugs()
+  vim.cmd("stopinsert")
+  vim.cmd("silent! write")
+  local dir, file, name = vim.fn.expand("%:p:h"), vim.fn.expand("%:t"), vim.fn.expand("%:t:r")
+  if vim.bo.filetype ~= "cpp" then
+    vim.notify("Space C c checks C++ files", vim.log.levels.WARN)
+    return
+  end
+  local q = vim.fn.shellescape
+  local bin = q("cph files/" .. name .. ".check")
+  local cmd = table.concat({
+    "mkdir -p 'cph files' && g++ -g -fno-omit-frame-pointer -fsanitize=address,undefined -D_GLIBCXX_DEBUG -D DEBUG -D CPH "
+      .. q(file) .. " -o " .. bin .. " || { echo; echo '--- compile errors above. Any key closes ---'; read -rsn1; exit; }",
+    "found=0; bad=0",
+    "for f in " .. q("cph files/" .. name) .. "_input*.txt; do [ -e \"$f\" ] || continue; found=1",
+    "  echo \"--- ${f#cph files/} ---\"",
+    "  if ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 " .. bin .. " < \"$f\" > /dev/null 2> 'cph files/.check.err' && ! grep -q 'runtime error' 'cph files/.check.err'; then echo 'no bugs found'",
+    "  else bad=1; grep -E 'runtime error|ERROR: AddressSanitizer|SUMMARY|^    #0 ' 'cph files/.check.err' | head -6; fi",
+    "done",
+    "rm -f " .. bin .. " 'cph files/.check.err'",
+    "[ $found = 0 ] && echo 'No test cases found for this file.'",
+    "echo; [ $bad = 1 ] && echo '--- a bug was found: see the line number (file.cpp:LINE) above. Any key closes ---' || echo '--- all clean. Any key closes ---'",
+    "read -rsn1",
+  }, "\n")
+  vim.schedule(function()
+    Snacks.terminal.open({ "bash", "-c", cmd }, { cwd = dir, auto_close = true, start_insert = true, auto_insert = true })
+  end)
+end
+map("n", "<leader>Cc", check_bugs, { desc = "Check for hidden bugs" })
+
+-- Files, commands and the sidebar
+map({ "n", "i", "v" }, "<C-p>", function() Snacks.picker.files() end, { desc = "Go to file" })
+map({ "n", "i", "v" }, "<C-S-p>", function() Snacks.picker.commands() end, { desc = "Command palette" })
+map({ "n", "i", "v" }, "<C-b>", function() Snacks.explorer() end, { desc = "Toggle sidebar" })
+map({ "n", "i", "v" }, "<C-S-e>", function() Snacks.explorer() end, { desc = "Explorer" })
+map({ "n", "i", "v" }, "<C-S-f>", function() Snacks.picker.grep() end, { desc = "Search in files" })
+map({ "n", "i", "v" }, "<C-S-o>", function() Snacks.picker.lsp_symbols() end, { desc = "Go to symbol" })
+
+-- Tabs (the open files at the top)
+map({ "n", "i" }, "<C-w>", function() Snacks.bufdelete() end, { desc = "Close tab" })
+map({ "n", "i" }, "<C-Tab>", "<Cmd>bnext<CR>", { desc = "Next tab" })
+map({ "n", "i" }, "<C-S-Tab>", "<Cmd>bprevious<CR>", { desc = "Previous tab" })
+map({ "n", "i" }, "<C-PageDown>", "<Cmd>bnext<CR>", { desc = "Next tab" })
+map({ "n", "i" }, "<C-PageUp>", "<Cmd>bprevious<CR>", { desc = "Previous tab" })
+
+-- Find, replace, go to line
+map("i", "<C-f>", "<Esc>/", { desc = "Find" })
+map({ "n", "i" }, "<F3>", "<Cmd>normal! n<CR>", { desc = "Next match" })
+map({ "n", "i" }, "<S-F3>", "<Cmd>normal! N<CR>", { desc = "Previous match" })
+map({ "n", "i", "v" }, "<C-h>", function()
+  require("grug-far").open({ prefills = { paths = vim.fn.expand("%") } })
+end, { desc = "Replace" })
+map({ "n", "i", "v" }, "<C-g>", function()
+  vim.ui.input({ prompt = "Go to line: " }, function(n)
+    n = tonumber(n)
+    if n then
+      vim.api.nvim_win_set_cursor(0, { math.max(1, math.min(n, vim.api.nvim_buf_line_count(0))), 0 })
+      vim.cmd("normal! ^")
+    end
+  end)
+end, { desc = "Go to line" })
+
+-- Lines
+map({ "n", "i" }, "<C-S-k>", "<Cmd>delete _<CR>", { desc = "Delete line" })
+map("v", "<C-S-k>", '"_d', { desc = "Delete lines" })
+map("n", "<C-l>", "V", { desc = "Select line" })
+map("i", "<C-l>", "<Esc>V", { desc = "Select line" })
+map("v", "<C-l>", "j", { desc = "Select next line too" })
+map({ "n", "i" }, "<C-CR>", "<Cmd>normal! o<CR><Cmd>startinsert!<CR>", { desc = "New line below" })
+map({ "n", "i" }, "<C-S-CR>", "<Cmd>normal! O<CR><Cmd>startinsert!<CR>", { desc = "New line above" })
+map("i", "<C-Del>", "<C-o>dw", { desc = "Delete next word" })
+
+-- Home: first character of the line, press again for the very start
+local function smart_home()
+  local col = vim.fn.col(".")
+  local first = vim.fn.indent(".") + 1
+  vim.fn.cursor(vim.fn.line("."), col == first and 1 or first)
+end
+map({ "n", "i" }, "<Home>", smart_home, { desc = "Beginning of line" })
+
+-- Code: rename, go to definition, quick fix, format, fold
+map({ "n", "i" }, "<F2>", vim.lsp.buf.rename, { desc = "Rename" })
+map({ "n", "i" }, "<F12>", vim.lsp.buf.definition, { desc = "Go to definition" })
+map({ "n", "i" }, "<S-F12>", function() Snacks.picker.lsp_references() end, { desc = "Find references" })
+map({ "n", "i", "v" }, "<C-.>", vim.lsp.buf.code_action, { desc = "Quick fix" })
+map({ "n", "i", "v" }, "<S-M-f>", function() LazyVim.format({ force = true }) end, { desc = "Format document" })
+map({ "n", "i" }, "<C-S-[>", "<Cmd>normal! zc<CR>", { desc = "Fold" })
+map({ "n", "i" }, "<C-S-]>", "<Cmd>normal! zo<CR>", { desc = "Unfold" })
+
+-- A new terminal with Ctrl + Shift + `
+map({ "n", "i", "t" }, "<C-S-`>", function()
+  Snacks.terminal.open(nil, { cwd = vim.fn.expand("%:p:h") })
+end, { desc = "New terminal" })
 
 -- Arabic layout: Ctrl + an Arabic letter works like Ctrl + the English letter
 -- on that key, so the shortcuts above also work while typing Arabic
