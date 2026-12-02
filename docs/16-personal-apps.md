@@ -90,6 +90,10 @@ startup options:
 "password-store": "gnome-libsecret"
 ```
 
+Despite the name, `gnome-libsecret` means "the system keyring", which KWallet's
+`ksecretd` provides here and logging in unlocks. (Not `kwallet6`: that starts a
+second wallet service that asks for its password after every restart.)
+
 Close VS Code completely and open it again to apply.
 
 ### Creating the wallet (first time only)
