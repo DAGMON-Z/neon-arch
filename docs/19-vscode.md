@@ -17,8 +17,13 @@ Both looks share:
   blurred behind it, like the kitty terminal
 - JetBrains Mono Nerd Font with ligatures (`!=`, `<=`, `->` drawn as one symbol)
 - Material file and folder icons
-- smooth cursor, smooth scrolling, colored bracket pairs, no minimap, and a
-  slim title bar with the search box in the middle
+- the same typing feel as Neovim in kitty: a thin line cursor that glides to
+  where you type and fades in and out, and **kitty's cursor trail**: when the
+  cursor jumps (a click, Enter, Ctrl+End...) a smear stretches from the old
+  place and shrinks into the cursor, with kitty's timings (`cursor_trail_decay
+  0.1 0.4`). Typing and single arrow presses get no trail, like in kitty
+- smooth scrolling, colored bracket pairs, no minimap, and a slim title bar
+  with the search box in the middle
 
 Your own settings stay as they are (no pop-up suggestions, Copilot off, your
 shortcuts, CPH and Code Runner).
@@ -31,6 +36,7 @@ shortcuts, CPH and Code Runner).
 | Theme switch | `~/.local/share/neon-vscode/theme-switch/` | A tiny extension made for this setup: the `Ctrl + Alt + T` key and the status bar button. The themes it switches between are the `neonArch.themes` setting |
 | See-through window | `hyprland.lua`, rule `vscode-glass` | Hyprland draws VS Code at 92% opacity, focused or not, with blur |
 | The glow | `/usr/local/bin/vscode-neon-glow`, `/usr/local/share/neon-vscode/neon-glow.js` | Adds a small script to VS Code's own window that makes SynthWave '84's colors glow. It does nothing with other themes |
+| Cursor trail | `/usr/local/share/neon-vscode/neon-cursor.js` | Draws kitty's cursor trail on top of VS Code, in the cursor's color. Added by `vscode-neon-glow` together with the glow |
 | Glow after updates | `/etc/pacman.d/hooks/90-vscode-neon-glow.hook` | A VS Code update replaces VS Code's files and removes the glow; this hook adds it again right after |
 
 `install.sh` sets all of this up (the `vscode_neon` step) when VS Code is
@@ -63,7 +69,8 @@ text, and to the cursor and the current tab. With any other theme it removes it.
 | --- | --- |
 | Make VS Code more or less see-through | Change `0.92` in the `vscode-glass` rule in `hyprland.lua` (1.0 = solid) |
 | Switch between other themes | Change `neonArch.themes` in VS Code's settings, for example `["Tokyo Night Storm", "SynthWave '84"]` |
-| Remove the glow | `sudo vscode-neon-glow remove` (and delete the hook in `/etc/pacman.d/hooks/` so updates don't add it back) |
+| Remove the glow and the trail | `sudo vscode-neon-glow remove` (and delete the hook in `/etc/pacman.d/hooks/` so updates don't add them back) |
+| Change the trail's speed | `FAST` and `SLOW` at the top of `neon-cursor.js` (then `sudo vscode-neon-glow`) |
 
 ## If something is off
 
