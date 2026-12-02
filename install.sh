@@ -309,8 +309,7 @@ bluetooth_wifi_fixes() {
 vscode_neon() {
     command -v code >/dev/null 2>&1 || return 0
     local f changed=no
-    for f in usr/local/share/neon-vscode/neon-glow.js usr/local/share/neon-vscode/neon-cursor.js \
-            usr/local/bin/vscode-neon-glow \
+    for f in usr/local/share/neon-vscode/neon-glow.js usr/local/bin/vscode-neon-glow \
             etc/pacman.d/hooks/90-vscode-neon-glow.hook; do
         if ! cmp -s "$REPO/system/$f" "/$f" 2>/dev/null; then
             local mode=644; [[ $f == usr/local/bin/* ]] && mode=755
@@ -319,7 +318,7 @@ vscode_neon() {
         fi
     done
     # add the glow now (after that, the pacman hook adds it after each update)
-    if [[ $changed == yes ]] || ! grep -q neon-cursor.js \
+    if [[ $changed == yes ]] || ! grep -q neon-glow.js \
             /usr/share/code/resources/app/out/vs/code/electron-browser/workbench/workbench.html 2>/dev/null; then
         try "VS Code glow" sudo /usr/local/bin/vscode-neon-glow apply
     fi

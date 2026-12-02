@@ -62,14 +62,8 @@ LOOK = {
     "editor.fontSize": 14,
     "editor.lineHeight": 1.6,
     "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
-    # the cursor like kitty's: a thin line that glides and fades in and out
-    # (the trail is neon-cursor.js, added by vscode-neon-glow)
-    "editor.cursorStyle": "line",
-    "editor.cursorWidth": 2,
     "editor.cursorSmoothCaretAnimation": "on",
     "editor.cursorBlinking": "smooth",
-    "terminal.integrated.cursorStyle": "line",
-    "terminal.integrated.cursorBlinking": True,
     "editor.smoothScrolling": True,
     "workbench.list.smoothScrolling": True,
     "terminal.integrated.smoothScrolling": True,
