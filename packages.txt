@@ -30,6 +30,7 @@ hyprpaper
 hyprpolkitagent
 jdk-openjdk
 kitty
+xdg-terminal-exec
 kwallet
 kwallet-pam
 mission-center

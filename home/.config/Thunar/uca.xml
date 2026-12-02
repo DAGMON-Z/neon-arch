@@ -13,4 +13,32 @@
 	<startup-notify/>
 	<directories/>
 </action>
+<action>
+	<icon>nvim</icon>
+	<name>Open in Neovim</name>
+	<submenu></submenu>
+	<unique-id>1700000000000002-1</unique-id>
+	<!-- A folder: Neovim starts in it. Files: Neovim opens them, started in
+	     their folder (so new problems from the browser are saved there) -->
+	<command>sh -c 'if [ -d "$1" ]; then exec kitty --directory "$1" nvim; else exec kitty --directory "$(dirname "$1")" nvim "$@"; fi' sh %F</command>
+	<description>Open in Neovim (in kitty)</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<text-files/>
+	<other-files/>
+</action>
+<action>
+	<icon>vscode</icon>
+	<name>Open in VS Code</name>
+	<submenu></submenu>
+	<unique-id>1700000000000003-1</unique-id>
+	<command>code %F</command>
+	<description>Open in VS Code (a folder opens as a project)</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<text-files/>
+	<other-files/>
+</action>
 </actions>

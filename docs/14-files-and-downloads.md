@@ -89,3 +89,21 @@ Persepolis can take over downloads from your browser with an extension. See
 
 Without the extension, copy a download link, then click **+** in Persepolis.
 It fills in the link from the clipboard.
+
+## Open a file in Neovim or VS Code from Thunar
+
+Right-click a file (or a folder, or the empty space in a folder):
+
+| Menu item | What it does |
+| --- | --- |
+| **Open in Neovim** | Opens it in Neovim, in a kitty window started in the file's folder (so problems received from the browser are saved there too). A folder: Neovim starts in it |
+| **Open in VS Code** | Opens it in VS Code. A folder opens as a project, with all its files in the sidebar |
+| **Open Terminal Here** | kitty in this folder |
+
+These are Thunar "custom actions", in `~/.config/Thunar/uca.xml`.
+
+**Double-clicking** a code file opens it in Neovim. Neovim runs inside a
+terminal, and programs ask `xdg-terminal-exec` which terminal that is: it's
+set to kitty in `~/.config/xdg-terminals.list`. Without it, Thunar said
+"Unable to find terminal required for application", because it doesn't know
+kitty by itself.

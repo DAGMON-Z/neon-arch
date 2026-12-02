@@ -1,0 +1,3 @@
+# The terminal apps open in, for programs that need one (Neovim from the
+# file manager, htop from the app menu...). Read by xdg-terminal-exec.
+kitty.desktop
