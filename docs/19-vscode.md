@@ -17,12 +17,11 @@ Both looks share:
   blurred behind it, like the kitty terminal
 - JetBrains Mono Nerd Font with ligatures (`!=`, `<=`, `->` drawn as one symbol)
 - Material file and folder icons
-- the same typing feel as Neovim in kitty: a thin line cursor that fades in
-  and out and jumps straight to where you type, and **kitty's cursor trail**:
-  when the cursor jumps (a click, Enter, Ctrl+End...) its corners slide from
-  the old place, front ones in 0.1 s and back ones in 0.4 s
-  (`cursor_trail_decay 0.1 0.4`), so it stretches into a thin streak and snaps
-  back. Typing, single arrow presses and scrolling get no trail, like in kitty
+- the same typing feel as Neovim in kitty: a thin line cursor that glides to
+  where you type and fades in and out, and **kitty's cursor trail**: when the
+  cursor jumps (a click, Enter, Ctrl+End...) a smear stretches from the old
+  place and shrinks into the cursor, with kitty's timings (`cursor_trail_decay
+  0.1 0.4`). Typing and single arrow presses get no trail, like in kitty
 - smooth scrolling, colored bracket pairs, no minimap, and a slim title bar
   with the search box in the middle
 
@@ -37,7 +36,7 @@ shortcuts, CPH and Code Runner).
 | Theme switch | `~/.local/share/neon-vscode/theme-switch/` | A tiny extension made for this setup: the `Ctrl + Alt + T` key and the status bar button. The themes it switches between are the `neonArch.themes` setting |
 | See-through window | `hyprland.lua`, rule `vscode-glass` | Hyprland draws VS Code at 92% opacity, focused or not, with blur |
 | The glow | `/usr/local/bin/vscode-neon-glow`, `/usr/local/share/neon-vscode/neon-glow.js` | Adds a small script to VS Code's own window that makes SynthWave '84's colors glow. It does nothing with other themes |
-| Cursor trail | `/usr/local/share/neon-vscode/neon-cursor.js` | Draws kitty's cursor trail on top of VS Code, in the cursor's color. Added by `vscode-neon-glow` together with the glow. VS Code's own gliding cursor (`editor.cursorSmoothCaretAnimation`) is off: two animations at once looked like a second cursor |
+| Cursor trail | `/usr/local/share/neon-vscode/neon-cursor.js` | Draws kitty's cursor trail on top of VS Code, in the cursor's color. Added by `vscode-neon-glow` together with the glow |
 | Glow after updates | `/etc/pacman.d/hooks/90-vscode-neon-glow.hook` | A VS Code update replaces VS Code's files and removes the glow; this hook adds it again right after |
 
 `install.sh` sets all of this up (the `vscode_neon` step) when VS Code is
