@@ -110,17 +110,24 @@ return {
       },
     },
     opts = {
-      -- Same flags as the judge build in the docs
+      -- The judge's flags (-std=c++20 -O2), plus checks that catch hidden bugs:
+      -- reading past the end of an array, int overflow, a vector index out of
+      -- range. Without them such a bug prints a random wrong answer; with them
+      -- the test stops and shows the error and its line number.
+      --   -fsanitize=address,undefined  the checks (address = memory, undefined = overflow etc.)
+      --   -D_GLIBCXX_DEBUG              checks vector/string indexes too
+      --   -g -fno-omit-frame-pointer    so the error shows the line number
       -- The compiled program goes in "cph files" too, so the problem folder
       -- only shows your solutions
       compile_command = {
         cpp = {
           exec = "bash",
-          args = { "-c", 'mkdir -p "cph files" && g++ -std=c++20 -O2 -Wall "$(FNAME)" -o "cph files/$(FNOEXT)"' },
+          args = { "-c", 'mkdir -p "cph files" && g++ -std=c++20 -O2 -Wall -g -fno-omit-frame-pointer -fsanitize=address,undefined -D_GLIBCXX_DEBUG "$(FNAME)" -o "cph files/$(FNOEXT)"' },
         },
       },
+      -- detect_leaks=0: don't report memory that is never freed (normal in CP)
       run_command = {
-        cpp = { exec = "cph files/$(FNOEXT)" },
+        cpp = { exec = "env", args = { "ASAN_OPTIONS=detect_leaks=0", "cph files/$(FNOEXT)" } },
       },
       -- Competitive Companion sends to port 27121, where lua/cp/server.lua
       -- listens and passes problems on to competitest here

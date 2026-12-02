@@ -187,6 +187,14 @@ flags (`-std=c++20 -O2 -Wall`), runs every sample test, and shows each one as
 passed or failed, with your output next to the expected output. Press `q` to
 close the results.
 
+The tests also turn on bug checks (`-fsanitize=address,undefined -D_GLIBCXX_DEBUG`).
+Reading past the end of an array (like `arr[i+1]` when `i` is the last index),
+an `int` that overflows, or a vector index out of range would otherwise print a
+random wrong answer, different from one computer or editor to another. With the
+checks, the test stops instead and its error box names the problem and the line
+(`stack-buffer-overflow ... a.cpp:20`). Only your local tests use them: what you
+submit is just your code.
+
 | Keys | Action |
 | --- | --- |
 | (nothing) | Problems and contests from the browser arrive by themselves |
