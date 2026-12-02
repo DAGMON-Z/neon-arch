@@ -438,11 +438,12 @@ desktop environment", with a button to use weaker encryption.
 **Why:** VS Code chooses a keyring (password store) from the desktop's name.
 It recognises GNOME and KDE, but not Hyprland, so it finds none.
 
-**Fix:** don't pick weaker encryption. Tell VS Code to use KWallet by adding
-this to `~/.vscode/argv.json`, then close VS Code completely and reopen it:
+**Fix:** don't pick weaker encryption. Tell VS Code to use the system keyring
+(the Secret Service that `ksecretd` provides, see below) by adding this to
+`~/.vscode/argv.json`, then close VS Code completely and reopen it:
 
 ```jsonc
-"password-store": "kwallet6"
+"password-store": "gnome-libsecret"
 ```
 
 `apps.sh` installs `kwallet` and adds this line for you. See
@@ -469,6 +470,21 @@ An empty folder means no wallet yet.
 **Fix:** find the **KDE Wallet Service** window, choose **Blowfish** (not GPG)
 and set a password, then restart VS Code. `hyprland.lua` now has a
 `float-kde-wallet` rule, so the window floats in the middle of the screen.
+
+### Then: VS Code asks for the wallet password after a restart
+
+**What happened:** after restarting the computer, opening VS Code showed the
+KWallet password window, although logging in unlocks the keyring.
+
+**Why:** the first version of this fix used `"password-store": "kwallet6"`.
+That makes VS Code talk to `kwalletd6`, a second, older wallet service. Logging
+in unlocks the wallet in `ksecretd` only, so VS Code started `kwalletd6` with
+the wallet still locked. (`busctl --user list | grep kwallet` showed both.)
+
+**Fix:** `"password-store": "gnome-libsecret"`. Despite the name it's the
+standard keyring that any desktop provides, here `ksecretd`, which logging in
+unlocks. `install.sh` switches older setups. VS Code's sign-ins were kept in the
+old store, so sign in to GitHub in VS Code once more.
 
 ## Apps say "No system keyring is available"
 

@@ -323,6 +323,14 @@ vscode_neon() {
         try "VS Code glow" sudo /usr/local/bin/vscode-neon-glow apply
     fi
     try "VS Code look" "$HOME/.local/bin/vscode-neon"
+    # Keyring: the system one (ksecretd, unlocked when you log in). Older
+    # setups used "kwallet6", which asked for the wallet password (see apps.sh)
+    local argv=$HOME/.vscode/argv.json
+    if [[ -f $argv ]] && grep -q '"password-store": *"kwallet6"' "$argv"; then
+        run cp "$argv" "$argv.bak"
+        run sed -i 's/"password-store": *"kwallet6"/"password-store": "gnome-libsecret"/; s#// Hyprland is not detected, so name the keyring: KWallet#// Hyprland is not detected, so name the keyring: the system keyring (ksecretd)#' "$argv"
+        echo "  VS Code now uses the system keyring: sign in to GitHub in VS Code again once"
+    fi
 }
 
 fix_wallet_name() {

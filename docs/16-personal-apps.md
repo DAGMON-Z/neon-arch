@@ -87,7 +87,7 @@ and `apps.sh` adds this line to `~/.vscode/argv.json`, the file for VS Code's
 startup options:
 
 ```jsonc
-"password-store": "kwallet6"
+"password-store": "gnome-libsecret"
 ```
 
 Close VS Code completely and open it again to apply.

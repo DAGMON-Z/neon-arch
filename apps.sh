@@ -179,23 +179,31 @@ run sudo modprobe vboxdrv 2>/dev/null ||
 echo "  Extension Pack:"
 try "VirtualBox Extension Pack" yay -S --needed --noconfirm --answerclean None --answerdiff None virtualbox-ext-oracle
 
-# 6. VS Code: keep sign-ins in KWallet. VS Code picks a keyring by desktop name,
-#    doesn't know Hyprland, and otherwise asks to use "weaker encryption".
+# 6. VS Code: keep sign-ins in the system keyring. VS Code picks a keyring by
+#    desktop name, doesn't know Hyprland, and otherwise asks to use "weaker
+#    encryption". "gnome-libsecret" is the standard keyring (Secret Service),
+#    which ksecretd serves and logging in unlocks. Not "kwallet6": that starts
+#    a second wallet service that logging in doesn't unlock, so VS Code asked
+#    for the wallet password after every restart.
 echo
-echo "6. VS Code keyring (KWallet)"
+echo "6. VS Code keyring"
 argv="$HOME/.vscode/argv.json"
-if [[ -f $argv ]] && grep -q '"password-store"' "$argv"; then
+if [[ -f $argv ]] && grep -q '"password-store": *"gnome-libsecret"' "$argv"; then
     echo "  already set in ${argv/#$HOME/\~}"
 elif [[ $DRY == yes ]]; then
-    echo "  would set \"password-store\": \"kwallet6\" in ${argv/#$HOME/\~}"
+    echo "  would set \"password-store\": \"gnome-libsecret\" in ${argv/#$HOME/\~}"
+elif [[ -f $argv ]] && grep -q '"password-store"' "$argv"; then
+    # an older setup chose "kwallet6": switch it
+    sed -i 's/"password-store": *"[^"]*"/"password-store": "gnome-libsecret"/; s#// Hyprland is not detected, so name the keyring: KWallet#// Hyprland is not detected, so name the keyring: the system keyring (ksecretd)#' "$argv"
+    echo "  switched to the system keyring in ${argv/#$HOME/\~} (sign in to GitHub in VS Code again once)"
 elif [[ -f $argv ]]; then
     # add the setting right after the opening { (the file allows comments)
-    sed -i '0,/^{/s//{\n\t\/\/ Hyprland is not detected, so name the keyring: KWallet\n\t"password-store": "kwallet6",/' "$argv"
+    sed -i '0,/^{/s//{\n\t\/\/ Hyprland is not detected, so name the keyring: the system keyring (ksecretd)\n\t"password-store": "gnome-libsecret",/' "$argv"
     echo "  set in ${argv/#$HOME/\~}"
 else
     # VS Code hasn't run yet: create the file, VS Code adds its own entries later
     mkdir -p "$(dirname "$argv")"
-    printf '{\n\t// Hyprland is not detected, so name the keyring: KWallet\n\t"password-store": "kwallet6"\n}\n' > "$argv"
+    printf '{\n\t// Hyprland is not detected, so name the keyring: the system keyring (ksecretd)\n\t"password-store": "gnome-libsecret"\n}\n' > "$argv"
     echo "  created ${argv/#$HOME/\~}"
 fi
 
