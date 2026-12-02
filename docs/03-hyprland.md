@@ -39,7 +39,7 @@ each part.
 | AUTOSTART | Programs started at login: Waybar, the wallpaper, clipboard history |
 | ENVIRONMENT VARIABLES | Cursor size and theme, telling Qt apps to use `qt6ct`, and Electron apps to use Wayland |
 | LOOK AND FEEL | Gaps, the gradient border, rounding, opacity, blur, shadows, animations |
-| INPUT | Keyboard layouts (`us,ara`, switched with Alt+Shift) and touchpad |
+| INPUT | Keyboard layouts (`us,ara`, switched by tapping Alt+Shift, like Windows) and touchpad |
 | KEYBINDINGS | All shortcuts. See the [cheat sheet](../README.md#keybinds-cheat-sheet) |
 | WINDOWS AND WORKSPACES | Window rules, and blur behind Waybar |
 

@@ -403,12 +403,31 @@ always worked.
 Right Alt a normal Alt key in every layout:
 
 ```lua
-kb_options = "grp:alt_shift_toggle,lv3:ralt_alt",
+kb_options = "lv3:ralt_alt",
 ```
 
-Now `Alt + Shift` switches both ways with either Alt key. The only exception is
-pressing Right Shift *first* and then Right Alt, so press Alt first. The left
-Alt key works in any order.
+Now `Alt + Shift` switches both ways with either Alt key, in either order (see
+the next section for how the switch itself works).
+
+## Shift + Alt + Up / Down doesn't copy the line
+
+**What happened:** in Neovim, `Shift + Alt + Down` didn't copy the line down
+like VS Code. The test showed Neovim only got `Shift + Down`, or `Alt + Up`:
+one of the two keys was lost.
+
+**Why:** the layout switch used to be the keyboard option `grp:alt_shift_toggle`.
+It switches English/Arabic the moment Alt and Shift are both *pressed*, and uses
+up one of them, even when you're pressing an arrow too. Windows switches only
+when you *let go* of Alt + Shift without pressing anything else, which is why
+the shortcut works in VS Code there.
+
+**Fix:** `hyprland.lua` no longer uses `grp:alt_shift_toggle`. Instead it watches
+the keys (the `input.keyboard.key` event, under "Keyboard layout") and runs
+`hyprctl switchxkblayout all next` when you let go of Alt + Shift, only if no
+other key was pressed in between. Left or right keys, in either order. So
+`Shift + Alt + arrow` and other Alt + Shift shortcuts reach the app untouched.
+(Hyprland's `release` key binds were tried first: they don't fire for Alt and
+Shift themselves.)
 
 ## VS Code: "An OS keyring couldn't be identified"
 

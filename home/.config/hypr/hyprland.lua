@@ -263,7 +263,11 @@ hl.config({
 	kb_layout = "us,ara",
         kb_variant = "",
         kb_model   = "",
-	kb_options = "grp:alt_shift_toggle,lv3:ralt_alt", -- lv3:ralt_alt: Right Alt stays a normal Alt in Arabic, so Alt+Shift switches back
+	-- lv3:ralt_alt: Right Alt stays a normal Alt in Arabic, so Alt+Shift switches back.
+	-- Alt+Shift switches English/Arabic: see "Keyboard layout" in the key
+	-- bindings below (not grp:alt_shift_toggle, which ate the Alt or the Shift
+	-- in Shift+Alt+arrow shortcuts)
+	kb_options = "lv3:ralt_alt",
         kb_rules   = "",
 
         follow_mouse = 1,
@@ -306,6 +310,41 @@ hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.kill())
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("missioncenter"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+-- Keyboard layout: Alt+Shift switches English/Arabic when you let go of the
+-- keys, and only if you pressed nothing else in between, like Windows. So
+-- Shift+Alt+Up/Down and other Alt+Shift shortcuts reach the app untouched.
+-- Left or right Alt and Shift, in either order. (Hyprland's "release" binds
+-- don't fire for Alt and Shift themselves, so this watches the key events.)
+-- Key codes: 64 / 108 = left / right Alt, 50 / 62 = left / right Shift
+local ALT, SHIFT = { [64] = true, [108] = true }, { [50] = true, [62] = true }
+local held = {}       -- Alt and Shift keys that are down now
+local armed = false   -- Alt and Shift were both down
+local spoiled = false -- another key was pressed with them (a shortcut)
+local function any(set)
+    for code in pairs(set) do
+        if held[code] then return true end
+    end
+    return false
+end
+hl.on("input.keyboard.key", function(code, _, state)
+    local down = state == 1 or state == true
+    if not (ALT[code] or SHIFT[code]) then
+        if down then spoiled = true end
+        return
+    end
+    if down then
+        if not any(ALT) and not any(SHIFT) then spoiled = false end
+        held[code] = true
+        if any(ALT) and any(SHIFT) then armed = true end
+    else
+        held[code] = nil
+        if armed and not spoiled then
+            hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+        end
+        armed = false
+    end
+end)
+
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
