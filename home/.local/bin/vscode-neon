@@ -75,6 +75,10 @@ LOOK = {
     "window.commandCenter": True,
     "workbench.layoutControl.enabled": False,
     "neonArch.themes": ["Tokyo Night", "SynthWave '84"],
+    # VS Code is an Arch package (visual-studio-code-bin, from the AUR): it
+    # can't update itself, and its "update" only opened the website. Updates
+    # come with the system updates (yay) instead
+    "update.mode": "none",
 }
 settings = {}
 if os.path.exists(path):

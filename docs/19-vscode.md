@@ -65,6 +65,20 @@ text, and to the cursor and the current tab. With any other theme it removes it.
 | Switch between other themes | Change `neonArch.themes` in VS Code's settings, for example `["Tokyo Night Storm", "SynthWave '84"]` |
 | Remove the glow | `sudo vscode-neon-glow remove` (and delete the hook in `/etc/pacman.d/hooks/` so updates don't add it back) |
 
+## Updates
+
+VS Code is installed as an Arch package (`visual-studio-code-bin`, from the
+AUR), so it can't update itself: its "Update" button could only open the
+website. `vscode-neon` turns VS Code's own update check off
+(`"update.mode": "none"`). VS Code is updated with the rest of the system:
+
+```bash
+yay
+```
+
+(`yay` with nothing after it updates everything, AUR apps included.) A new VS
+Code version reaches the AUR a day or two after Microsoft releases it.
+
 ## If something is off
 
 - **Synthwave doesn't glow:** run `sudo vscode-neon-glow`, then restart VS
