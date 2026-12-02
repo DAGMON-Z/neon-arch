@@ -1,0 +1,99 @@
+#!/bin/bash
+# Neon Arch look for VS Code (see docs/19-vscode.md):
+#   - Tokyo Night theme, Material file icons, SynthWave '84 for the glow look
+#   - the Neon Arch Theme Switch (Ctrl+Alt+T: Tokyo Night <-> Synthwave)
+#   - font, ligatures, smooth cursor and the other look settings below
+# Your own settings stay: only the ones listed in LOOK are set or changed,
+# and settings.json is backed up first (settings.json.bak).
+# Safe to run again. The glow itself is added by /usr/local/bin/vscode-neon-glow.
+set -e
+
+command -v code >/dev/null || { echo "vscode-neon: VS Code isn't installed"; exit 0; }
+
+# Extensions from the Marketplace (already installed ones are skipped)
+for ext in enkia.tokyo-night RobbOwen.synthwave-vscode PKief.material-icon-theme; do
+    code --list-extensions 2>/dev/null | grep -qix "$ext" || code --install-extension "$ext" >/dev/null
+done
+
+# The theme switch: packed into a .vsix (a zip with two small manifest files)
+# and installed like any extension
+SRC=$HOME/.local/share/neon-vscode/theme-switch
+VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SRC/package.json")
+if ! code --list-extensions --show-versions 2>/dev/null | grep -qix "neon-arch.theme-switch@$VERSION"; then
+    TMP=$(mktemp -d)
+    mkdir -p "$TMP/extension"
+    cp "$SRC/package.json" "$SRC/extension.js" "$TMP/extension/"
+    cat > "$TMP/[Content_Types].xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".js" ContentType="application/javascript"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
+XML
+    cat > "$TMP/extension.vsixmanifest" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="theme-switch" Version="$VERSION" Publisher="neon-arch" />
+    <DisplayName>Neon Arch Theme Switch</DisplayName>
+    <Description xml:space="preserve">Switch between Tokyo Night and SynthWave '84</Description>
+    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.80.0" /></Properties>
+  </Metadata>
+  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code" /></Installation>
+  <Dependencies />
+  <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" /></Assets>
+</PackageManifest>
+XML
+    (cd "$TMP" && python3 -c 'import sys, zipfile
+z = zipfile.ZipFile("theme-switch.vsix", "w", zipfile.ZIP_DEFLATED)
+for f in ["[Content_Types].xml", "extension.vsixmanifest", "extension/package.json", "extension/extension.js"]:
+    z.write(f)
+z.close()')
+    code --install-extension "$TMP/theme-switch.vsix" --force >/dev/null
+    rm -rf "$TMP"
+fi
+
+# Look settings, merged into your settings.json
+python3 - "$HOME/.config/Code/User/settings.json" <<'PY'
+import json, os, re, shutil, sys
+path = sys.argv[1]
+LOOK = {
+    "workbench.colorTheme": "Tokyo Night",
+    "workbench.iconTheme": "material-icon-theme",
+    "editor.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace",
+    "editor.fontLigatures": True,
+    "editor.fontSize": 14,
+    "editor.lineHeight": 1.6,
+    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
+    "editor.cursorSmoothCaretAnimation": "on",
+    "editor.cursorBlinking": "smooth",
+    "editor.smoothScrolling": True,
+    "workbench.list.smoothScrolling": True,
+    "terminal.integrated.smoothScrolling": True,
+    "editor.minimap.enabled": False,
+    "editor.bracketPairColorization.enabled": True,
+    "editor.guides.bracketPairs": "active",
+    "editor.renderLineHighlight": "all",
+    "window.titleBarStyle": "custom",
+    "window.commandCenter": True,
+    "workbench.layoutControl.enabled": False,
+    "neonArch.themes": ["Tokyo Night", "SynthWave '84"],
+}
+settings = {}
+if os.path.exists(path):
+    text = open(path).read()
+    try:
+        settings = json.loads(text) if text.strip() else {}
+    except ValueError:
+        # VS Code allows // comments and trailing commas: remove them to read it
+        clean = re.sub(r'^\s*//.*$', '', text, flags=re.M)
+        clean = re.sub(r',(\s*[}\]])', r'\1', clean)
+        settings = json.loads(clean)
+    if any(settings.get(k) != v for k, v in LOOK.items()):
+        shutil.copy2(path, path + ".bak")
+if all(settings.get(k) == v for k, v in LOOK.items()):
+    sys.exit(0)
+settings.update(LOOK)
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path, "w") as f:
+    json.dump(settings, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PY
+echo "vscode-neon: done. Ctrl+Alt+T in VS Code switches Tokyo Night / Synthwave."

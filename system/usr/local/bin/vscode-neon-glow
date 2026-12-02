@@ -1,0 +1,53 @@
+#!/bin/bash
+# Adds (or removes) the SynthWave '84 glow in VS Code (see docs/19-vscode.md).
+#
+#   vscode-neon-glow          add it (also run by itself after VS Code updates)
+#   vscode-neon-glow remove   take it out again
+#
+# The glow is a small script, /usr/local/share/neon-vscode/neon-glow.js. It's
+# copied next to VS Code's window page (workbench.html), and one <script> line
+# loads it. VS Code keeps a checksum of that page and says the installation is
+# "corrupt" when it changes, so the checksum is updated too.
+set -e
+
+APP=${VSCODE_APP:-/usr/share/code/resources/app}
+DIR=$APP/out/vs/code/electron-browser/workbench
+HTML=$DIR/workbench.html
+SRC=${NEON_GLOW_JS:-/usr/local/share/neon-vscode/neon-glow.js}
+TAG='<script src="./neon-glow.js"></script>'
+
+if [[ ! -f $HTML ]]; then
+    echo "vscode-neon-glow: VS Code's workbench.html not found, nothing to do"
+    exit 0
+fi
+
+case ${1:-apply} in
+    apply)
+        install -m 644 "$SRC" "$DIR/neon-glow.js"
+        # load it right before VS Code's own script
+        grep -qF "$TAG" "$HTML" ||
+            sed -i "s|^\(\s*\)<script src=\"./workbench.js\" type=\"module\"></script>|\1$TAG\n&|" "$HTML"
+        grep -qF "$TAG" "$HTML" || { echo "vscode-neon-glow: VS Code changed its page, glow not added"; exit 1; }
+        ;;
+    remove)
+        rm -f "$DIR/neon-glow.js"
+        sed -i '\|<script src="./neon-glow.js"></script>|d' "$HTML"
+        ;;
+    *)
+        echo "usage: vscode-neon-glow [apply|remove]"
+        exit 2
+        ;;
+esac
+
+# Update the checksum VS Code keeps for workbench.html (SHA-256, base64)
+python3 - "$APP/product.json" "$HTML" <<'PY'
+import base64, hashlib, re, sys
+product, html = sys.argv[1], sys.argv[2]
+text = open(product).read()
+digest = base64.b64encode(hashlib.sha256(open(html, "rb").read()).digest()).decode().rstrip("=")
+key = re.escape('"vs/code/electron-browser/workbench/workbench.html"')
+new = re.sub(key + r'(\s*:\s*)"[^"]*"', lambda m: m.group(0).split(":")[0] + m.group(1) + '"' + digest + '"', text)
+if new != text:
+    open(product, "w").write(new)
+PY
+echo "vscode-neon-glow: done ($1)"

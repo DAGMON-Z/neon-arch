@@ -1,0 +1,30 @@
+{
+  "name": "theme-switch",
+  "publisher": "neon-arch",
+  "displayName": "Neon Arch Theme Switch",
+  "description": "Switch between Tokyo Night and SynthWave '84 with Ctrl+Alt+T or the button in the status bar",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "neonArch.switchTheme", "title": "Neon Arch: Switch Tokyo Night / Synthwave" }
+    ],
+    "keybindings": [
+      { "command": "neonArch.switchTheme", "key": "ctrl+alt+t" }
+    ],
+    "configuration": {
+      "title": "Neon Arch",
+      "properties": {
+        "neonArch.themes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["Tokyo Night", "SynthWave '84"],
+          "description": "The themes Ctrl+Alt+T switches between, in order"
+        }
+      }
+    }
+  }
+}

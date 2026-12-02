@@ -55,6 +55,7 @@ See [Getting updates](#getting-updates) for what it does.
 16. [My personal apps](docs/16-personal-apps.md)
 17. [SSH: control another computer](docs/17-ssh.md)
 18. [BEMO: a desk buddy for working and studying](docs/18-bemo.md)
+19. [VS Code: Neon Arch look and Synthwave glow](docs/19-vscode.md)
 
 ## Screenshots
 

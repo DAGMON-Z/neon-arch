@@ -445,6 +445,16 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 -- Example window rules that are useful
 
+-- VS Code: always a little see-through with blur, like the kitty terminal
+-- ("override" = use exactly 0.92, focused or not; see docs/19-vscode.md).
+-- On Wayland VS Code's class is "code"; the others are its older names.
+hl.window_rule({
+    name  = "vscode-glass",
+    match = { class = "^(code|Code|code-url-handler|com\\.microsoft\\.VSCode)$" },
+
+    opacity = "0.92 override 0.92 override",
+})
+
 local suppressMaximizeRule = hl.window_rule({
     -- Ignore maximize requests from all apps. You'll probably like this.
     name  = "suppress-maximize-events",

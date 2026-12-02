@@ -305,6 +305,26 @@ bluetooth_wifi_fixes() {
     fi
 }
 
+# VS Code: Neon Arch look, theme switch and the Synthwave glow (docs/19-vscode.md)
+vscode_neon() {
+    command -v code >/dev/null 2>&1 || return 0
+    local f changed=no
+    for f in usr/local/share/neon-vscode/neon-glow.js usr/local/bin/vscode-neon-glow \
+            etc/pacman.d/hooks/90-vscode-neon-glow.hook; do
+        if ! cmp -s "$REPO/system/$f" "/$f" 2>/dev/null; then
+            local mode=644; [[ $f == usr/local/bin/* ]] && mode=755
+            try "VS Code glow" sudo install -D -m $mode -o root -g root "$REPO/system/$f" "/$f"
+            changed=yes
+        fi
+    done
+    # add the glow now (after that, the pacman hook adds it after each update)
+    if [[ $changed == yes ]] || ! grep -q neon-glow.js \
+            /usr/share/code/resources/app/out/vs/code/electron-browser/workbench/workbench.html 2>/dev/null; then
+        try "VS Code glow" sudo /usr/local/bin/vscode-neon-glow apply
+    fi
+    try "VS Code look" "$HOME/.local/bin/vscode-neon"
+}
+
 fix_wallet_name() {
     local dir=$HOME/.local/share/kwalletd rc=$HOME/.config/kwalletrc f old
     # The wallet to rename: the one kwalletrc names, or "Default Keyring"
@@ -410,6 +430,7 @@ if [[ $UPDATE == yes ]]; then
     echo "  checked"
     fix_wallet_name
     bluetooth_wifi_fixes
+    vscode_neon
 
     # 4. Desktop settings (safe to apply again)
     for setting in "color-scheme prefer-dark" "gtk-theme adw-gtk3-dark" "icon-theme Papirus-Dark" \
@@ -615,6 +636,9 @@ fix_wallet_name
 
 # Bluetooth audio and Wi-Fi (see bluetooth_wifi_fixes)
 bluetooth_wifi_fixes
+
+# VS Code look and the Synthwave glow (see vscode_neon)
+vscode_neon
 
 # Java: make sure one is set as the default. Removing the default Java (for
 # example an older version) leaves none, and then "java" isn't found.

@@ -1,0 +1,12 @@
+# Synthwave glow in VS Code: add it again after every VS Code update, which
+# replaces VS Code's files (see docs/19-vscode.md)
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = visual-studio-code-bin
+
+[Action]
+Description = Adding the Synthwave glow to VS Code...
+When = PostTransaction
+Exec = /bin/sh -c '[ -x /usr/local/bin/vscode-neon-glow ] && /usr/local/bin/vscode-neon-glow apply || true'

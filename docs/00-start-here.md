@@ -207,6 +207,7 @@ Read the chapters in any order, and change one thing at a time:
 - [GTK and Qt theming](08-gtk-qt-theming.md)
 - [Power management](12-power-management.md)
 - [BEMO, the desk buddy](18-bemo.md)
+- [VS Code: Neon Arch look and Synthwave glow](19-vscode.md)
 
 Before editing a config file, copy it to `<file>.bak`, so you can always go back.
 
