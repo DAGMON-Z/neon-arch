@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Power menu for the ⏻ icon in the bar: Lock, Log out, Reboot, Shut down.
+#
+# Drawn by rofi (the app launcher), not by Waybar's own GTK menu: that menu
+# didn't open on the laptop (a quick touchpad tap closed it at once / it
+# failed at 133% screen scale). rofi works with mouse, touchpad and keyboard.
+#
+# Click a line, or use the arrows and Enter. Esc closes it.
+
+choice=$(printf '%s\n' \
+    "  Lock" \
+    "󰍃  Log out" \
+    "  Reboot" \
+    "⏻  Shut down" |
+    rofi -dmenu -i -no-custom -p "Power" -l 4 \
+        -theme-str 'window { width: 220px; location: north east; anchor: north east; x-offset: -10px; y-offset: 46px; }' \
+        -theme-str 'inputbar { enabled: false; }' \
+        -theme-str 'mode-switcher { enabled: false; }')
+
+case $choice in
+    *Lock) hyprlock ;;
+    *"Log out") uwsm stop ;;
+    *Reboot) systemctl reboot ;;
+    *"Shut down") systemctl poweroff ;;
+esac

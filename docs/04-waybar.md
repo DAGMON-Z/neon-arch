@@ -8,7 +8,6 @@ Config: `~/.config/waybar/`
 | --- | --- |
 | `config.jsonc` | Which modules appear, and what clicking them does |
 | `style.css` | Colors, fonts and the rounded "pill" shapes |
-| `power_menu.xml` | The menu that opens from the power button |
 
 ## Layout
 
@@ -102,17 +101,16 @@ hardware. Many desktop PCs need a small USB Bluetooth adapter.
 
 ## The power menu
 
-`custom/power` in `config.jsonc` opens `power_menu.xml`. Each item's `id`
-matches a command in `menu-actions`:
+`custom/power` in `config.jsonc` runs `~/.local/bin/power-menu`, a small
+rofi menu: Lock (`hyprlock`), Log out (`uwsm stop`), Reboot
+(`systemctl reboot`), Shut down (`systemctl poweroff`). Click a line, or use
+the arrows and Enter; Esc closes it.
 
-```jsonc
-"menu-actions": {
-    "lock": "hyprlock",
-    "logout": "uwsm stop",
-    "reboot": "systemctl reboot",
-    "shutdown": "systemctl poweroff"
-}
-```
+To add or change an item, edit the list and the `case` lines in that script.
+
+Waybar's own GTK menu (`menu-file`) is not used: on the laptop it didn't
+open, because a quick touchpad tap closed it at once or it failed at 133%
+screen scale.
 
 `uwsm stop` logs out because this setup starts Hyprland through **uwsm**. If you
 start Hyprland without uwsm, use `hyprctl dispatch 'hl.dsp.exit()'` instead.
