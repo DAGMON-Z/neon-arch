@@ -185,11 +185,17 @@
         "tooltip-format": "{timeTo}"
     },
 
-    // Opens ~/.local/bin/power-menu (a rofi menu: Lock, Log out, Reboot, Shut down).
-    // Waybar's own GTK menu didn't open on the laptop (touchpad tap / 133% scale).
+    // Same menu and same actions as before.
     "custom/power": {
         "format": "⏻",
         "tooltip": false,
-        "on-click": "~/.local/bin/power-menu"
+        "menu": "on-click",
+        "menu-file": "$HOME/.config/waybar/power_menu.xml",
+        "menu-actions": {
+            "lock": "hyprlock",
+            "logout": "uwsm stop",
+            "reboot": "systemctl reboot",
+            "shutdown": "systemctl poweroff"
+        }
     }
 }
