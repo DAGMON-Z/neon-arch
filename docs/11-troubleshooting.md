@@ -561,6 +561,36 @@ restart. If it still asks, the wallet's password
 isn't your login password: the login can only unlock a wallet with the same
 password.
 
+## Headphones won't connect: "br-connection-key-missing"
+
+**Why:** most headphones remember only one or two devices. Pair them with
+your phone or the other computer and they forget this one. This computer
+still has the old pairing, so it uses the old key, the headphones don't know
+it, and connecting fails.
+
+**What Neon Arch does about it (nothing to do yourself):**
+
+- `JustWorksRepairing = always` in `/etc/bluetooth/main.conf` (backup
+  `main.conf.bak`). When the headphones connect by themselves (you turn them
+  on), they ask to pair again; BlueZ used to refuse, now it says yes.
+- `bt-trust-audio` (a user service) sees when the computer connects and the
+  headphones reject the key. It runs `bt-repair`, which removes the old
+  pairing, finds the headphones, pairs, trusts and connects them. A
+  notification tells you what's happening.
+
+`bt-repair` deletes a pairing only when the error really is "key missing".
+If the headphones are just off or far away, it leaves them alone.
+
+**If it still doesn't connect:**
+
+1. Turn Bluetooth off on the phone and the other computer (otherwise they
+   grab the headphones first).
+2. Put the headphones in pairing mode (usually hold the power button until
+   the light flashes).
+3. **Middle-click** the Bluetooth icon in the bar, or run `bt-repair`.
+
+Check what happened: `journalctl --user -u bt-trust-audio -n 30`
+
 ## Bluetooth headphones sound bad
 
 **What happened:** with Bluetooth headphones (an oraimo BoomPop Pro), music

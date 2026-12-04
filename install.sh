@@ -289,6 +289,20 @@ bluetooth_wifi_fixes() {
             --attr-match=idVendor=0bda --attr-match=idProduct=c820
     fi
 
+    # Headphones that forgot this computer (paired with a phone or the other
+    # computer meanwhile) ask to pair again when they connect. BlueZ refuses
+    # that by default because it still has the old pairing, so connecting
+    # fails with "br-connection-key-missing". "always" lets them pair again
+    # without a question (docs/11-troubleshooting.md).
+    local btconf=/etc/bluetooth/main.conf
+    if [[ -f $btconf ]] && ! grep -qE '^JustWorksRepairing *= *always' "$btconf"; then
+        [[ -f $btconf.bak ]] || try "Bluetooth re-pairing" sudo cp "$btconf" "$btconf.bak"
+        try "Bluetooth re-pairing" sudo sed -i -E 's/^#? *JustWorksRepairing *=.*/JustWorksRepairing = always/' "$btconf"
+        grep -qE '^JustWorksRepairing' "$btconf" ||
+            try "Bluetooth re-pairing" sudo sed -i 's/^\[General\]$/[General]\nJustWorksRepairing = always/' "$btconf"
+        try "Bluetooth re-pairing" sudo systemctl restart bluetooth
+    fi
+
     local adapter=no d
     for d in /sys/bus/usb/devices/*; do
         if [[ $(cat "$d/idVendor" 2>/dev/null) == 0bda && $(cat "$d/idProduct" 2>/dev/null) == c820 ]]; then
@@ -463,6 +477,8 @@ if [[ $UPDATE == yes ]]; then
     systemctl is-enabled -q sddm.service 2>/dev/null || try "login screen service" sudo systemctl enable sddm.service
     run systemctl --user daemon-reload >/dev/null 2>&1 || true
     run systemctl --user enable --now hyprpolkitagent.service hypridle.service bt-trust-audio.service >/dev/null 2>&1 || true
+    # load a newer bt-trust-audio (it runs all the time)
+    run systemctl --user try-restart bt-trust-audio.service >/dev/null 2>&1 || true
 
     # Automatic power-saver: update its files only if it's installed and changed
     for f in usr/local/bin/power-profile-auto etc/udev/rules.d/99-power-profile-auto.rules \

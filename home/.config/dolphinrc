@@ -1,3 +1,7 @@
+[General]
+Version=202
+ViewPropsTimestamp=2026,11,23,18,36,8.844
+
 [KFileDialog Settings]
 Places Icons Auto-resize=false
 Places Icons Static Size=22

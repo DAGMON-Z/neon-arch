@@ -151,11 +151,13 @@
         "format-off": "󰂲",
         "format-disabled": "󰂲",
         "format-no-controller": "",
-        "tooltip-format": "Bluetooth: {status}",
+        "tooltip-format": "Bluetooth: {status}\nMiddle-click: fix headphones that won't connect",
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
         "on-click": "blueman-manager",
-        "on-click-right": "kitty -e bluetoothctl"
+        "on-click-right": "kitty -e bluetoothctl",
+        // headphones say "key missing"? pair them again (bt-repair)
+        "on-click-middle": "~/.local/bin/bt-repair"
     },
 
     // Power mode from power-profiles-daemon. Click to cycle through the modes.

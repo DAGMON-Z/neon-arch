@@ -9,6 +9,8 @@
 # This watches Bluetooth: when an audio device is paired or connects without
 # being trusted, it trusts it and reconnects it once, so the good mode comes
 # up. Other devices (phones, keyboards...) are left alone.
+#
+# It also notices headphones that forgot this computer and runs bt-repair.
 # Runs as a user service: systemctl --user status bt-trust-audio
 
 set -uo pipefail
@@ -43,6 +45,21 @@ done
 # Then every pairing or connection from now on. BlueZ announces them on the
 # system bus as property changes of /org/bluez/hciN/dev_AA_BB_CC_DD_EE_FF.
 gdbus monitor --system --dest org.bluez 2>/dev/null | while IFS= read -r line; do
+    # Headphones that forgot this computer (paired with a phone or the other
+    # computer meanwhile): BlueZ drops them with an authentication error
+    # ("br-connection-key-missing"). bt-repair pairs them again.
+    if [[ $line == *org.bluez.Device1.Disconnected* ]]; then
+        echo "disconnected: ${line#*Disconnected }"
+    fi
+    if [[ $line == *org.bluez.Device1.Disconnected* && $line == *Reason.Authentication* ]]; then
+        dev=$(grep -oE 'dev(_[0-9A-F]{2}){6}' <<<"$line" | head -1)
+        mac=${dev#dev_}; mac=${mac//_/:}
+        if [[ -n $mac ]] && bluetoothctl info "$mac" 2>/dev/null | grep -qiE "$AUDIO"; then
+            echo "$mac failed to authenticate, pairing it again"
+            "$HOME/.local/bin/bt-repair" "$mac" &
+        fi
+        continue
+    fi
     [[ $line == *PropertiesChanged* && $line == *org.bluez.Device1* ]] || continue
     [[ $line == *"'Paired': <true>"* || $line == *"'Connected': <true>"* || $line == *"'ServicesResolved': <true>"* ]] || continue
     dev=$(grep -oE 'dev(_[0-9A-F]{2}){6}' <<<"$line" | head -1) || continue
