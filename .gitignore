@@ -36,3 +36,4 @@ __pycache__/
 
 # Exception: the keyring service file has "secrets" in its name but holds no secrets
 !home/.local/share/dbus-1/services/org.freedesktop.secrets.service
+*.bak[0-9]*
