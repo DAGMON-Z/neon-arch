@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Makes VirtualBox fullscreen work on Hyprland.
+#
+# VirtualBox's own fullscreen (Right Ctrl + F) showed only a black screen with
+# a white bar at the bottom. That bar is the "mini-toolbar", a see-through
+# window over the VM, and under Hyprland (XWayland) it covers everything in
+# black. This turns it off, plus:
+#   - legacy fullscreen mode, which suits tiling window managers
+#   - guest auto-resize, so the VM fills the screen
+#   - no menu bar and no status bar, so the VM gets the whole screen
+#     (Right Ctrl + Home still opens the menu)
+#
+#   vbox-hyprland              set up every virtual machine you have
+#   vbox-hyprland "Kali Linux" set up only that one
+#
+# Run it again after you create a new virtual machine.
+# See docs/16-personal-apps.md, "VirtualBox fullscreen on Hyprland".
+
+set -uo pipefail
+
+if ! command -v VBoxManage >/dev/null; then
+    echo "VirtualBox isn't installed." >&2
+    exit 1
+fi
+
+VBoxManage setextradata global GUI/Fullscreen/LegacyMode true
+
+if [[ $# -gt 0 ]]; then
+    vms=("$@")
+else
+    mapfile -t vms < <(VBoxManage list vms | sed -n 's/^"\(.*\)" {.*}$/\1/p')
+fi
+
+if [[ ${#vms[@]} -eq 0 ]]; then
+    echo "No virtual machines yet. Run vbox-hyprland again after you create one."
+    exit 0
+fi
+
+for vm in "${vms[@]}"; do
+    VBoxManage setextradata "$vm" GUI/ShowMiniToolBar false &&
+    VBoxManage setextradata "$vm" GUI/AutoresizeGuest true &&
+    VBoxManage setextradata "$vm" GUI/MenuBar/Enabled false &&
+    VBoxManage setextradata "$vm" GUI/StatusBar/Enabled false &&
+    echo "  $vm: fullscreen fixed" ||
+    echo "  $vm: could not change its settings" >&2
+done
+echo "Restart a running virtual machine's window for the change to apply."

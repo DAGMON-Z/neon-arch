@@ -14,7 +14,8 @@
 #   - VS Code keyring    tells VS Code to keep sign-ins in KWallet, because it
 #                        doesn't recognise Hyprland
 # and sets up VirtualBox: kernel part for your kernel, USB access, then the
-# Extension Pack (virtualbox-ext-oracle, from the AUR).
+# Extension Pack (virtualbox-ext-oracle, from the AUR), and makes fullscreen
+# work on Hyprland (vbox-hyprland).
 # Restart afterwards so VirtualBox can load its kernel part.
 set -euo pipefail
 
@@ -178,6 +179,10 @@ run sudo modprobe vboxdrv 2>/dev/null ||
 # The Extension Pack (USB 3, webcam, disk encryption) goes in after VirtualBox
 echo "  Extension Pack:"
 try "VirtualBox Extension Pack" yay -S --needed --noconfirm --answerclean None --answerdiff None virtualbox-ext-oracle
+# Fullscreen (Right Ctrl + F) is black on Hyprland unless the mini-toolbar is
+# off; this also hides the menu and status bars (docs/16-personal-apps.md)
+echo "  Fullscreen on Hyprland:"
+try "VirtualBox fullscreen fix" "$REPO/home/.local/bin/vbox-hyprland"
 
 # 6. VS Code: keep sign-ins in the system keyring. VS Code picks a keyring by
 #    desktop name, doesn't know Hyprland, and otherwise asks to use "weaker

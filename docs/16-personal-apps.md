@@ -156,3 +156,38 @@ groups | grep vboxusers
 The Extension Pack must have the same version as VirtualBox. Both update
 together with `sudo pacman -Syu` and `yay`. If VirtualBox complains about the
 Extension Pack after an update, run `yay -Syu` to update it too.
+
+### VirtualBox fullscreen on Hyprland
+
+**Problem:** VirtualBox's fullscreen (**Right Ctrl + F**) shows a black screen
+with a white bar at the bottom. The virtual machine keeps running, but you
+can't see it.
+
+**Why:** the white bar is VirtualBox's *mini-toolbar*, a see-through window
+laid over the VM. Under Hyprland, VirtualBox runs through XWayland, and that
+window covers the whole screen in black.
+
+**Fix:** `apps.sh` runs `vbox-hyprland`, which changes these VirtualBox
+settings:
+
+| Setting | Value | Why |
+|---|---|---|
+| `GUI/ShowMiniToolBar` | `false` | removes the window that blacks out the screen |
+| `GUI/Fullscreen/LegacyMode` | `true` | a simpler fullscreen that suits tiling window managers |
+| `GUI/AutoresizeGuest` | `true` | the VM resizes itself to fill the screen |
+| `GUI/MenuBar/Enabled`, `GUI/StatusBar/Enabled` | `false` | the VM gets the full 1920×1080 |
+
+All are set for every VM you have, except legacy mode, which is one setting
+for all of VirtualBox.
+
+**Settings are per VM, so run `vbox-hyprland` again after you create a new
+one.** To set up a single VM, give its name: `vbox-hyprland "Kali Linux"`.
+Then close the VM's window and start it again.
+
+- **Right Ctrl + F** switches fullscreen on and off.
+- **Right Ctrl + Home** opens the VirtualBox menu now that the menu bar is
+  hidden. It also has options to show the bars again.
+- **Super + Shift + F**, Hyprland's own fullscreen, works too.
+
+The guest also needs its guest additions installed (Kali has them already),
+or it can't resize itself.
