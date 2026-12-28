@@ -305,8 +305,8 @@ sudo pacman -S --needed git && { [ -d ~/neon-arch ] || git clone https://github.
 - `bash ~/neon-arch/apps.sh` shows the list of apps, asks once, then installs
   everything.
 
-It also makes VirtualBox fullscreen (Right Ctrl + F) work on Hyprland. Run
-`vbox-hyprland` again after you create a new virtual machine.
+It also makes VirtualBox fullscreen (Right Ctrl + F) work on Hyprland, for the
+virtual machines you have and the ones you create later.
 
 Restart afterwards, so VirtualBox is ready. WhatsApp, Notion and Teams have no
 official Linux apps, and Outlook classic is Windows-only, so those use

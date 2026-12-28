@@ -13,7 +13,8 @@
 #   vbox-hyprland              set up every virtual machine you have
 #   vbox-hyprland "Kali Linux" set up only that one
 #
-# Run it again after you create a new virtual machine.
+# The mini-toolbar is turned off for all of VirtualBox, so virtual machines you
+# create later work too. Run this again only to hide a new one's bars.
 # See docs/16-personal-apps.md, "VirtualBox fullscreen on Hyprland".
 
 set -uo pipefail
@@ -24,6 +25,8 @@ if ! command -v VBoxManage >/dev/null; then
 fi
 
 VBoxManage setextradata global GUI/Fullscreen/LegacyMode true
+# Global, so it also covers virtual machines that don't exist yet
+VBoxManage setextradata global GUI/ShowMiniToolBar false
 
 if [[ $# -gt 0 ]]; then
     vms=("$@")
@@ -32,7 +35,7 @@ else
 fi
 
 if [[ ${#vms[@]} -eq 0 ]]; then
-    echo "No virtual machines yet. Run vbox-hyprland again after you create one."
+    echo "No virtual machines yet. Fullscreen will work in the ones you create."
     exit 0
 fi
 

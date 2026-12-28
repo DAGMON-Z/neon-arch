@@ -177,11 +177,10 @@ settings:
 | `GUI/AutoresizeGuest` | `true` | the VM resizes itself to fill the screen |
 | `GUI/MenuBar/Enabled`, `GUI/StatusBar/Enabled` | `false` | the VM gets the full 1920×1080 |
 
-All are set for every VM you have, except legacy mode, which is one setting
-for all of VirtualBox.
-
-**Settings are per VM, so run `vbox-hyprland` again after you create a new
-one.** To set up a single VM, give its name: `vbox-hyprland "Kali Linux"`.
+The first two are also set for all of VirtualBox (`global`), so **fullscreen
+works in VMs you create later too**. The others are set for each VM you have:
+run `vbox-hyprland` again after you create a new one to hide its bars. To set
+up a single VM, give its name: `vbox-hyprland "Windows-11"`.
 Then close the VM's window and start it again.
 
 - **Right Ctrl + F** switches fullscreen on and off.
@@ -189,5 +188,6 @@ Then close the VM's window and start it again.
   hidden. It also has options to show the bars again.
 - **Super + Shift + F**, Hyprland's own fullscreen, works too.
 
-The guest also needs its guest additions installed (Kali has them already),
-or it can't resize itself.
+The guest also needs its guest additions installed, or it can't resize itself.
+Kali has them already. In Windows, use **Devices → Insert Guest Additions CD
+image**, run the installer from the CD, and restart Windows.
