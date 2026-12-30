@@ -35,28 +35,22 @@ if (( free_kb < needed_kb )); then
     exit 1
 fi
 
-# Backups. An existing .bak is kept and a dated backup is made instead.
-backup() {
-    local file=$1 name="$1.bak"
-    [[ -e $name ]] && name="$1.bak.$(date +%Y%m%d-%H%M%S)"
-    cp "$file" "$name"
-    cmp -s "$file" "$name"
-    echo "Backup: $name"
-    LAST_BACKUP=$name
-}
-backup "$DEFAULTS"
-DEFAULTS_BACKUP=$LAST_BACKUP
-backup "$CFG"
+# A temporary copy of the settings, only to undo a failed run. It is deleted
+# at the end.
+DEFAULTS_COPY=$(mktemp)
+cp "$DEFAULTS" "$DEFAULTS_COPY"
+cmp -s "$DEFAULTS" "$DEFAULTS_COPY"
 
 # If anything fails from here on, put the settings file back.
 # The working grub.cfg has not been touched at that point.
 finished=no
 on_exit() {
     if [[ $finished != yes ]]; then
-        cp "$DEFAULTS_BACKUP" "$DEFAULTS"
+        cp "$DEFAULTS_COPY" "$DEFAULTS"
         rm -f "$NEW_CFG"
         echo "Something failed. Your boot menu was not changed." >&2
     fi
+    rm -f "$DEFAULTS_COPY"
 }
 trap on_exit EXIT
 
@@ -93,4 +87,4 @@ sync
 finished=yes
 
 echo "Done. The Tokyo Night boot menu appears on the next restart."
-echo "To undo: sudo cp $DEFAULTS_BACKUP $DEFAULTS && sudo grub-mkconfig -o /boot/grub/grub.cfg"
+echo "To undo: sudo sed -i 's/^GRUB_THEME=/#&/' $DEFAULTS && sudo grub-mkconfig -o /boot/grub/grub.cfg"

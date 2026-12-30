@@ -89,7 +89,7 @@ sudo ~/.local/bin/mount-partitions          # add and mount
 - **`nofail`** lets the computer start even if a drive is missing.
 - **To turn one off,** put a `#` in front of its line in `/etc/fstab`. Don't
   delete the line, or the next update adds it again.
-- The old file is kept as `/etc/fstab.bak` (or `.bak.<date-time>`).
+- The new file is checked before it replaces the old one. No backup is kept.
 
 ## Persepolis (download manager)
 

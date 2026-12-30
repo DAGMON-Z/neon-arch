@@ -135,12 +135,8 @@ if ! findmnt --verify --tab-file "$new" >/dev/null; then
     echo "The new fstab has errors, so nothing was changed." >&2
     exit 1
 fi
-backup="$FSTAB.bak"
-[[ -e $backup ]] && backup="$FSTAB.bak.$(date +%Y%m%d-%H%M%S)"
-cp -p "$FSTAB" "$backup"
 chmod 644 "$new"
 mv "$new" "$FSTAB"
-echo "  backup: $backup"
 systemctl daemon-reload
 
 failed=no

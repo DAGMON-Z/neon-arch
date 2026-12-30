@@ -62,7 +62,7 @@ starts it.
 ### 3. Lock screen
 
 It makes sure `hyprlock.conf` points at `current.jpg`. It edits the file only
-once, and keeps a `.bak` copy.
+once.
 
 ### 4. Login screen and boot menu
 
@@ -73,8 +73,6 @@ These files belong to the system, so the script runs itself again with `sudo`
 - copy the PNG into the GRUB theme as `background.png`,
 - run `grub-mkconfig` into a separate file and check it. It replaces your boot
   menu only if the theme loads and the kernel lines match the old menu.
-
-Each changed file gets a `.bak` copy the first time.
 
 ## Why a separate folder?
 

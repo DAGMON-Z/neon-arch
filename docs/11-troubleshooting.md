@@ -551,8 +551,7 @@ ls ~/.local/share/kwalletd/
 - The folder should hold `kdewallet.kwl`, not `Default Keyring.kwl`.
 
 **Fix:** run the [update](../README.md#getting-updates). It installs
-`kwallet-pam`, renames the wallet to `kdewallet` (keeping a backup in
-`~/.local/share/kwalletd.bak.<date>`), and sets `Default Wallet=kdewallet` in
+`kwallet-pam`, renames the wallet to `kdewallet`, and sets `Default Wallet=kdewallet` in
 `~/.config/kwalletrc`. It also adds `~/.local/bin/keyring-start`, which runs
 `pam_kwallet_init` when Hyprland starts (`hyprland.lua`), and also when an app
 asks for the keyring first (the D-Bus file
@@ -570,8 +569,7 @@ it, and connecting fails.
 
 **What Neon Arch does about it (nothing to do yourself):**
 
-- `JustWorksRepairing = always` in `/etc/bluetooth/main.conf` (backup
-  `main.conf.bak`). When the headphones connect by themselves (you turn them
+- `JustWorksRepairing = always` in `/etc/bluetooth/main.conf`. When the headphones connect by themselves (you turn them
   on), they ask to pair again; BlueZ used to refuse, now it says yes.
 - `bt-trust-audio` (a user service) sees when the computer connects and the
   headphones reject the key. It runs `bt-repair`, which removes the old

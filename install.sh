@@ -13,8 +13,8 @@
 #   8. installs the boot menu theme (GRUB)
 #   9. sets your wallpaper
 #
-# Any file it would replace is backed up first, to <file>.bak, or
-# <file>.bak.<date-time> if a .bak already exists.
+# It does NOT keep backups: files it replaces are gone. If you have your own
+# configs, copy them somewhere first. --dry-run lists what would be replaced.
 #
 # Usage (as your normal user, not with sudo):
 #   bash install.sh                  ask before each step
@@ -29,7 +29,6 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-STAMP="$(date +%Y%m%d-%H%M%S)"
 ALL=no
 DRY=no
 UPDATE=no
@@ -140,9 +139,9 @@ install_list() { # tool, list file
     fi
 }
 
-# Copy one file into place, backing up anything different that is already there
+# Copy one file into place, replacing anything different that is already there
 place() {
-    local source=$1 target=$2 backup ready
+    local source=$1 target=$2 ready
     ready="$(mktemp)"
     cp -p "$source" "$ready"
     # Put the real home folder where the repository has @HOME@
@@ -154,18 +153,14 @@ place() {
         return 0
     fi
     if [[ $DRY == yes ]]; then
-        [[ -e $target ]] && echo "  would back up and replace: ${target/#$HOME/\~}" ||
+        [[ -e $target ]] && echo "  would replace: ${target/#$HOME/\~}" ||
             echo "  would copy: ${target/#$HOME/\~}"
         rm -f "$ready"
         return 0
     fi
     mkdir -p "$(dirname "$target")"
     if [[ -e $target || -L $target ]]; then
-        backup="$target.bak"
-        [[ -e $backup ]] && backup="$target.bak.$STAMP"
-        cp -a "$target" "$backup"
         [[ $SHOW_PLACED == yes ]] && echo "  updated: ${target/#$HOME/\~}"
-        echo "  backup: $backup"
     else
         [[ $SHOW_PLACED == yes ]] && echo "  added: ${target/#$HOME/\~}"
     fi
@@ -265,7 +260,7 @@ summary() {
 
 # The keyring (KWallet): logging in unlocks only the wallet named "kdewallet"
 # (kwallet-pam). KWallet 6 can create it as "Default Keyring" instead, which
-# then asks for its password after every restart. Rename it, keeping a backup,
+# then asks for its password after every restart. Rename it
 # and make "kdewallet" the default wallet.
 # Bluetooth and Wi-Fi (docs/11-troubleshooting.md, "Bluetooth audio stutters"):
 #  - Wi-Fi turns off while a network cable is connected (all computers);
@@ -296,7 +291,6 @@ bluetooth_wifi_fixes() {
     # without a question (docs/11-troubleshooting.md).
     local btconf=/etc/bluetooth/main.conf
     if [[ -f $btconf ]] && ! grep -qE '^JustWorksRepairing *= *always' "$btconf"; then
-        [[ -f $btconf.bak ]] || try "Bluetooth re-pairing" sudo cp "$btconf" "$btconf.bak"
         try "Bluetooth re-pairing" sudo sed -i -E 's/^#? *JustWorksRepairing *=.*/JustWorksRepairing = always/' "$btconf"
         grep -qE '^JustWorksRepairing' "$btconf" ||
             try "Bluetooth re-pairing" sudo sed -i 's/^\[General\]$/[General]\nJustWorksRepairing = always/' "$btconf"
@@ -341,7 +335,6 @@ vscode_neon() {
     # setups used "kwallet6", which asked for the wallet password (see apps.sh)
     local argv=$HOME/.vscode/argv.json
     if [[ -f $argv ]] && grep -q '"password-store": *"kwallet6"' "$argv"; then
-        run cp "$argv" "$argv.bak"
         run sed -i 's/"password-store": *"kwallet6"/"password-store": "gnome-libsecret"/; s#// Hyprland is not detected, so name the keyring: KWallet#// Hyprland is not detected, so name the keyring: the system keyring (ksecretd)#' "$argv"
         echo "  VS Code now uses the system keyring: sign in to GitHub in VS Code again once"
     fi
@@ -359,7 +352,7 @@ mount_partitions() {
     echo
     echo "These partitions are not mounted at boot yet:"
     sed 's/^/  /' <<< "$found"
-    if [[ $UPDATE == yes ]] || ask "Mount them at every start (adds them to /etc/fstab, with a backup)?"; then
+    if [[ $UPDATE == yes ]] || ask "Mount them at every start (adds them to /etc/fstab)?"; then
         try "mount partitions" sudo bash "$script"
     fi
 }
@@ -378,9 +371,8 @@ fix_wallet_name() {
     if [[ -n $old && ! -e $dir/kdewallet.kwl ]]; then
         echo
         echo "Renaming your keyring from \"$old\" to \"kdewallet\","
-        echo "so logging in unlocks it (backup: ${dir/#$HOME/\~}.bak.$STAMP)."
+        echo "so logging in unlocks it."
         if [[ $DRY == no ]]; then
-            cp -a "$dir" "$dir.bak.$STAMP"
             pkill -x ksecretd || true # it starts again when an app needs it
             sleep 1
             for f in .kwl .salt _attributes.json; do
@@ -393,7 +385,6 @@ fix_wallet_name() {
     if [[ -e $dir/kdewallet.kwl ]] || ! compgen -G "$dir/*.kwl" >/dev/null; then
         grep -qx 'Default Wallet=kdewallet' "$rc" 2>/dev/null && return 0
         [[ $DRY == yes ]] && { echo "  would set Default Wallet=kdewallet in ~/.config/kwalletrc"; return 0; }
-        [[ -f $rc ]] && cp -a "$rc" "$rc.bak.$STAMP"
         if grep -q '^Default Wallet=' "$rc" 2>/dev/null; then
             sed -i 's/^Default Wallet=.*/Default Wallet=kdewallet/' "$rc"
         elif grep -q '^\[Wallet\]' "$rc" 2>/dev/null; then
@@ -458,7 +449,7 @@ if [[ $UPDATE == yes ]]; then
         echo "Packages: all installed."
     fi
 
-    # 3. Config files: copy the ones that changed (old versions are backed up)
+    # 3. Config files: copy the ones that changed
     echo
     echo "Config files:"
     SHOW_PLACED=yes
@@ -764,8 +755,8 @@ fi
 # 8. Boot menu theme
 echo
 echo "Step 8 changes your GRUB boot menu. It only works if GRUB is your"
-echo "bootloader and /boot is its own partition. It keeps backups and checks"
-echo "the new menu before using it. See docs/10-boot-and-login-themes.md."
+echo "bootloader and /boot is its own partition. It checks the new menu"
+echo "before using it. See docs/10-boot-and-login-themes.md."
 if ask "Install the Tokyo Night boot menu theme (GRUB)?"; then
     try "boot menu theme" sudo bash "$REPO/home/.local/share/rice-boot-themes/install-grub-theme.sh"
 fi

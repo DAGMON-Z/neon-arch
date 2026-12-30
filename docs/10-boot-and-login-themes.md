@@ -53,7 +53,8 @@ sudo rm /etc/sddm.conf.d/10-tokyo-night.conf && sudo systemctl restart sddm
 
 ### What the installer does
 
-1. Backs up `/etc/default/grub` and `/boot/grub/grub.cfg`.
+1. Makes a temporary copy of `/etc/default/grub`, to undo a failed run. It is
+   deleted at the end.
 2. Copies the theme to `/boot/grub/themes/tokyo-night`.
 3. Sets `GRUB_THEME` and `GRUB_GFXMODE` in `/etc/default/grub`.
 4. Runs `grub-mkconfig` into a **separate file** and checks it.
@@ -74,7 +75,7 @@ bigger by running the menu at 1280×720.
 **Undo:**
 
 ```bash
-sudo cp /etc/default/grub.bak /etc/default/grub
+sudo sed -i 's/^GRUB_THEME=/#&/' /etc/default/grub   # turn the theme off
 sudo grub-mkconfig -o /boot/grub/grub.cfg
 ```
 

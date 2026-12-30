@@ -22,10 +22,6 @@ for file in Main.qml metadata.desktop theme.conf background.jpg; do
 done
 [[ -d $THEMES ]] || { echo "SDDM theme folder not found: $THEMES" >&2; exit 1; }
 
-# Keep a copy of an earlier version of our own files
-[[ -e $CONF ]] && cp -n "$CONF" "$CONF.bak"
-[[ -e $TARGET ]] && [[ ! -e $TARGET.bak ]] && cp -r "$TARGET" "$TARGET.bak"
-
 # Copy to a temporary folder first, so a failed copy changes nothing
 TEMP="$THEMES/.tokyo-night.new"
 rm -rf "$TEMP"

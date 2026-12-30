@@ -27,7 +27,7 @@ shortcuts, CPH and Code Runner).
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Themes and settings | `~/.local/bin/vscode-neon` | Installs Tokyo Night, SynthWave '84 and Material Icon Theme from the Marketplace, installs the theme switch, and sets the look settings in `~/.config/Code/User/settings.json` (backed up first as `settings.json.bak`) |
+| Themes and settings | `~/.local/bin/vscode-neon` | Installs Tokyo Night, SynthWave '84 and Material Icon Theme from the Marketplace, installs the theme switch, and sets the look settings in `~/.config/Code/User/settings.json` |
 | Theme switch | `~/.local/share/neon-vscode/theme-switch/` | A tiny extension made for this setup: the `Ctrl + Alt + T` key and the status bar button. The themes it switches between are the `neonArch.themes` setting |
 | See-through window | `hyprland.lua`, rule `vscode-glass` | Hyprland draws VS Code at 92% opacity, focused or not, with blur |
 | The glow | `/usr/local/bin/vscode-neon-glow`, `/usr/local/share/neon-vscode/neon-glow.js` | Adds a small script to VS Code's own window that makes SynthWave '84's colors glow. It does nothing with other themes |

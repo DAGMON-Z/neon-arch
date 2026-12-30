@@ -136,7 +136,7 @@ These are the steps the installer goes through:
 | --- | --- | --- |
 | 1 | Installs the packages in `packages.txt` | [Packages](02-packages.md) |
 | 2 | Installs yay and the AUR apps (optional) | [Packages](02-packages.md#aur-packages) |
-| 3 | Copies the config files into your home folder, backing up old ones | [Hyprland](03-hyprland.md) and the other chapters |
+| 3 | Copies the config files into your home folder, replacing old ones (no backup is kept) | [Hyprland](03-hyprland.md) and the other chapters |
 | 4 | Sets dark mode, icons, cursor and font, then asks how big things should be on each screen | [GTK and Qt theming](08-gtk-qt-theming.md), [Scale](03-hyprland.md#making-things-bigger-or-smaller-scale) |
 | 5 | Turns on services, plus power-saver on battery | [Packages](02-packages.md#services-this-setup-needs), [Power](12-power-management.md) |
 | 6 | MSI touchpad fix (only that laptop) | [Troubleshooting](11-troubleshooting.md#touchpad-error--110) |
@@ -226,7 +226,8 @@ git -C ~/neon-arch pull --ff-only && bash ~/neon-arch/install.sh --update
 - `bash ~/neon-arch/install.sh --update` then applies what changed:
 
 - It installs only the packages you don't have yet.
-- It copies only the config files that changed, saving your old version as `.bak`.
+- It copies only the config files that changed. Your version is replaced, and no
+  backup is kept, so save your own edits somewhere else first.
 - It turns on any new services, and reloads the desktop so you see the changes.
 - It starts BEMO if it isn't running, and restarts it if the update changed it.
 
@@ -238,8 +239,8 @@ bash ~/neon-arch/install.sh --update --dry-run
 
 ## Part 9: If something goes wrong
 
-- Every file the installer replaced has a `.bak` copy next to it. Copy it back
-  to undo.
+- The installer keeps no backups. To get an older version of a config file from
+  this repository, look through its history: `git -C ~/neon-arch log -- <file>`.
 - [Troubleshooting](11-troubleshooting.md) covers the real problems I hit.
 - If the desktop won't start, press `Ctrl + Alt + F3` to get a text login and
   fix things from there.

@@ -22,14 +22,6 @@ usage() {
     exit "${1:-0}"
 }
 
-# Copy a file to <file>.bak the first time it is changed
-backup_once() {
-    if [[ -e $1 && ! -e $1.bak ]]; then
-        cp -p "$1" "$1.bak"
-        echo "  backup: $1.bak"
-    fi
-}
-
 # Desktop: show an image with awww, starting its daemon if needed
 show_desktop() {
     if ! command -v awww >/dev/null 2>&1; then
@@ -58,7 +50,6 @@ system_stage() {
 
     echo "Login screen (SDDM):"
     if [[ -d $SDDM_DIR ]]; then
-        backup_once "$SDDM_DIR/background.jpg"
         install -m 644 "$jpg" "$SDDM_DIR/background.jpg"
         echo "  copied to $SDDM_DIR/background.jpg"
     else
@@ -70,8 +61,6 @@ system_stage() {
         echo "  GRUB theme or grub.cfg not found, skipped." >&2
         return 0
     fi
-    backup_once "$GRUB_THEME_DIR/theme.txt"
-    backup_once "$GRUB_THEME_DIR/background.png"
     install -m 644 "$png" "$GRUB_THEME_DIR/background.png"
     sed -i -E 's|^desktop-image:.*|desktop-image: "background.png"|' "$GRUB_THEME_DIR/theme.txt"
     echo "  copied to $GRUB_THEME_DIR/background.png"
@@ -80,11 +69,6 @@ system_stage() {
     # only if every check passes
     GRUB_NEW="$GRUB_CFG.new"
     local new=$GRUB_NEW
-    if [[ -e $GRUB_CFG.bak ]]; then
-        cp -p "$GRUB_CFG" "$GRUB_CFG.bak.prev"
-    else
-        cp -p "$GRUB_CFG" "$GRUB_CFG.bak"
-    fi
     trap 'rm -f "${GRUB_NEW:-}"' EXIT
     grub-mkconfig -o "$new"
     grub-script-check "$new"
@@ -149,7 +133,6 @@ show_desktop "$STATE/current.jpg" && echo "  done" || true
 echo "Lock screen (hyprlock):"
 if [[ -f $HYPRLOCK_CONF ]]; then
     if ! grep -qF "path = $STATE/current.jpg" "$HYPRLOCK_CONF"; then
-        backup_once "$HYPRLOCK_CONF"
         sed -i -E "/^background[[:space:]]*\{/,/^\}/ s|^([[:space:]]*path[[:space:]]*=).*|\1 $STATE/current.jpg|" "$HYPRLOCK_CONF"
     fi
     echo "  uses $STATE/current.jpg"

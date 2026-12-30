@@ -7,8 +7,9 @@ This repository holds my real config files plus notes on how everything works.
 You can copy the whole setup or just learn from the parts you like.
 
 > **Read before you install.** These files change how your desktop works. Read
-> [`install.sh`](install.sh) before running it. It asks before every step and
-> backs up your existing files, but you should still know what it does.
+> [`install.sh`](install.sh) before running it. It asks before every step, but
+> it **replaces your existing config files without keeping a backup**. If you
+> have configs you want to keep, copy them somewhere else first.
 
 ## Quick start
 
@@ -213,7 +214,7 @@ works even if your copy is older than the `--update` option. `&&` runs the
 update only if the download worked.
 
 It downloads the latest version and installs any new packages. It also copies
-changed config files (backing up the old ones), turns on any new services, and
+changed config files (replacing your versions, with no backup), turns on any new services, and
 reloads Hyprland, Waybar and dunst, and starts BEMO. Internal partitions that
 don't mount at boot yet are added to `/etc/fstab`
 ([how it works](docs/14-files-and-downloads.md#other-partitions-mount-by-themselves)). Your wallpaper stays as it is. It asks for

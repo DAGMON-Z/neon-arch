@@ -3,8 +3,7 @@
 #   - Tokyo Night theme, Material file icons, SynthWave '84 for the glow look
 #   - the Neon Arch Theme Switch (Ctrl+Alt+T: Tokyo Night <-> Synthwave)
 #   - font, ligatures, smooth cursor and the other look settings below
-# Your own settings stay: only the ones listed in LOOK are set or changed,
-# and settings.json is backed up first (settings.json.bak).
+# Your own settings stay: only the ones listed in LOOK are set or changed.
 # Safe to run again. The glow itself is added by /usr/local/bin/vscode-neon-glow.
 set -e
 
@@ -52,7 +51,7 @@ fi
 
 # Look settings, merged into your settings.json
 python3 - "$HOME/.config/Code/User/settings.json" <<'PY'
-import json, os, re, shutil, sys
+import json, os, re, sys
 path = sys.argv[1]
 LOOK = {
     "workbench.colorTheme": "Tokyo Night",
@@ -90,8 +89,6 @@ if os.path.exists(path):
         clean = re.sub(r'^\s*//.*$', '', text, flags=re.M)
         clean = re.sub(r',(\s*[}\]])', r'\1', clean)
         settings = json.loads(clean)
-    if any(settings.get(k) != v for k, v in LOOK.items()):
-        shutil.copy2(path, path + ".bak")
 if all(settings.get(k) == v for k, v in LOOK.items()):
     sys.exit(0)
 settings.update(LOOK)
