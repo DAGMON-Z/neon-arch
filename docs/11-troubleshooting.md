@@ -756,6 +756,16 @@ The maximize button stays turned off on purpose: the `suppress-maximize-events`
 rule in `hyprland.lua` ignores apps asking to be maximized, because many ask
 for it when they open, which breaks tiling. Use `SUPER + F`.
 
+## A partition isn't mounted after a restart
+
+**Problem:** a second drive is in Thunar's sidebar but closed until you click
+it, and a VirtualBox VM stored on it is "Inaccessible".
+
+**Cause:** the partition isn't in `/etc/fstab`, so Arch doesn't mount it at boot.
+
+**Fix:** update Neon Arch, or run `sudo ~/.local/bin/mount-partitions`. Details:
+[chapter 14](14-files-and-downloads.md#other-partitions-mount-by-themselves).
+
 ## General tips
 
 - Read error messages, and search for the exact text.

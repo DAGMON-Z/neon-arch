@@ -347,6 +347,23 @@ vscode_neon() {
     fi
 }
 
+# Mount every internal data partition at boot (docs/14-files-and-downloads.md).
+# Asks for the password only if there is a partition to add to /etc/fstab.
+mount_partitions() {
+    local script=$REPO/home/.local/bin/mount-partitions found
+    if ! found=$(bash "$script" --check); then
+        FAILED+=("mount partitions")
+        return 0
+    fi
+    [[ -n $found ]] || return 0
+    echo
+    echo "These partitions are not mounted at boot yet:"
+    sed 's/^/  /' <<< "$found"
+    if [[ $UPDATE == yes ]] || ask "Mount them at every start (adds them to /etc/fstab, with a backup)?"; then
+        try "mount partitions" sudo bash "$script"
+    fi
+}
+
 fix_wallet_name() {
     local dir=$HOME/.local/share/kwalletd rc=$HOME/.config/kwalletrc f old
     # The wallet to rename: the one kwalletrc names, or "Default Keyring"
@@ -453,6 +470,7 @@ if [[ $UPDATE == yes ]]; then
     fix_wallet_name
     bluetooth_wifi_fixes
     vscode_neon
+    mount_partitions
 
     # 4. Desktop settings (safe to apply again)
     for setting in "color-scheme prefer-dark" "gtk-theme adw-gtk3-dark" "icon-theme Papirus-Dark" \
@@ -663,6 +681,9 @@ bluetooth_wifi_fixes
 
 # VS Code look and the Synthwave glow (see vscode_neon)
 vscode_neon
+
+# Internal data partitions: mount them at boot (see mount_partitions)
+mount_partitions
 
 # Java: make sure one is set as the default. Removing the default Java (for
 # example an older version) leaves none, and then "java" isn't found.

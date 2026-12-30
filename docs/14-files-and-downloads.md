@@ -61,6 +61,36 @@ Thunar under **Edit → Configure custom actions**.
 > `sudo pacman -S dolphin` and change `local fileManager = "thunar"` in
 > `hyprland.lua` to `"dolphin"`.
 
+## Other partitions mount by themselves
+
+Arch only mounts the partitions listed in `/etc/fstab` when it starts. Any
+other partition shows up in Thunar's sidebar, but stays closed until you click
+it, so programs that need files on it fail (VirtualBox shows such a VM as
+"Inaccessible").
+
+`install.sh` (and `install.sh --update`) runs `mount-partitions`, which adds
+every internal data partition to `/etc/fstab`. They are mounted at
+`/run/media/<you>/<label>`, the same place Thunar uses, so paths stay the same.
+If you add a disk later, run it again:
+
+```bash
+mount-partitions --check                    # only show what it would add
+sudo ~/.local/bin/mount-partitions          # add and mount
+```
+
+- **Skipped:** USB drives (Thunar opens those), encrypted partitions, and EFI,
+  recovery and swap partitions.
+- **The Windows partition is read-only.** With Fast Startup on, Windows
+  hibernates instead of shutting down, and writing to its partition then can
+  damage it. If Fast Startup is off and you want to write to it, change `ro` to
+  `rw` on its line in `/etc/fstab`.
+- **Other NTFS drives are writable.** If Windows uses them too, turn off Fast
+  Startup in Windows, or they may not mount.
+- **`nofail`** lets the computer start even if a drive is missing.
+- **To turn one off,** put a `#` in front of its line in `/etc/fstab`. Don't
+  delete the line, or the next update adds it again.
+- The old file is kept as `/etc/fstab.bak` (or `.bak.<date-time>`).
+
 ## Persepolis (download manager)
 
 **Persepolis** downloads files faster by using several connections at once. It
